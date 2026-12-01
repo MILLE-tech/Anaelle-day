@@ -1,0 +1,71 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --paper: #faf7f2;
+  --ink: #1e1b18;
+}
+
+html { -webkit-tap-highlight-color: transparent; }
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-jakarta), system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+h1, h2, h3, .font-display { font-family: var(--font-fraunces), Georgia, serif; }
+
+.paper-texture {
+  background-image:
+    radial-gradient(rgba(30,27,24,0.035) 1px, transparent 1px),
+    radial-gradient(rgba(30,27,24,0.025) 1px, transparent 1px);
+  background-size: 18px 18px, 11px 11px;
+  background-position: 0 0, 7px 5px;
+}
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: .5rem;
+  border-radius: 9999px; padding: .75rem 1.4rem; font-weight: 600; font-size: .95rem;
+  transition: transform .15s ease, background-color .15s ease, box-shadow .15s ease;
+}
+.btn:active { transform: scale(.97); }
+.btn:disabled { opacity: .55; pointer-events: none; }
+.btn-primary { background: #C84B31; color: #fff; box-shadow: 0 8px 20px -8px rgba(200,75,49,.7); }
+.btn-primary:hover { background: #A93C26; }
+.btn-fir { background: #2D4739; color: #fff; }
+.btn-fir:hover { background: #1F3328; }
+.btn-ghost { background: #fff; color: #1E1B18; border: 1px solid #E8E0D5; }
+.btn-ghost:hover { background: #F6F1E9; }
+
+.card { background: #fff; border: 1px solid #E8E0D5; border-radius: 1.5rem; }
+.input {
+  width: 100%; background: #fff; border: 1px solid #E8E0D5; border-radius: 1rem;
+  padding: .7rem 1rem; outline: none; transition: border-color .15s, box-shadow .15s;
+}
+.input:focus { border-color: #C84B31; box-shadow: 0 0 0 3px rgba(200,75,49,.15); }
+
+/* Cases du calendrier */
+.door-perspective { perspective: 600px; }
+
+.bar-anim { animation: barpulse 0.9s ease-in-out infinite; transform-origin: bottom; }
+@keyframes barpulse { 0%,100% { transform: scaleY(.3); } 50% { transform: scaleY(1); } }
+
+.snow {
+  position: absolute; inset: 0; pointer-events: none; overflow: hidden;
+}
+
+/* ---------- Impression : seule la carte cadeau ---------- */
+@media print {
+  @page { size: A5 landscape; margin: 0; }
+  body { background: #fff !important; }
+  body * { visibility: hidden !important; }
+  #print-card, #print-card * { visibility: visible !important; }
+  #print-card {
+    position: fixed !important; inset: 0 !important; margin: 0 !important;
+    width: 100vw !important; height: 100vh !important; max-width: none !important;
+    border: none !important; border-radius: 0 !important; box-shadow: none !important;
+    -webkit-print-color-adjust: exact; print-color-adjust: exact;
+  }
+  .no-print { display: none !important; }
+}

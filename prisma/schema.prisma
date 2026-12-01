@@ -1,0 +1,39 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Calendar {
+  id            String    @id @default(cuid())
+  slug          String    @unique
+  editToken     String    @unique
+  recipientName String    @default("")
+  senderName    String    @default("")
+  timezone      String    @default("Europe/Paris")
+  plan          String    @default("FREE_DRAFT") // FREE_DRAFT | ESSENTIAL | PREMIUM
+  status        String    @default("DRAFT") // DRAFT | PUBLISHED
+  createdAt     DateTime  @default(now())
+  publishedAt   DateTime?
+  days          DayBox[]
+}
+
+model DayBox {
+  id         String    @id @default(cuid())
+  calendarId String
+  calendar   Calendar  @relation(fields: [calendarId], references: [id], onDelete: Cascade)
+  dayNumber  Int // 1..24
+  type       String    @default("NOTE") // NOTE | PHOTO | VOICE | SCRATCH | MUSIC
+  title      String    @default("")
+  message    String    @default("")
+  mediaUrl   String?
+  musicLink  String?
+  isOpened   Boolean   @default(false)
+  openedAt   DateTime?
+
+  @@unique([calendarId, dayNumber])
+  @@index([calendarId])
+}

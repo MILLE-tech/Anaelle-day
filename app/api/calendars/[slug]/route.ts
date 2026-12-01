@@ -1,0 +1,60 @@
+import { NextResponse } from "next/server";
+import { prisma } from "@/lib/db";
+import { tokenFrom } from "@/lib/auth";
+import { parseSimulate, serializeCalendar } from "@/lib/serialize";
+
+export const dynamic = "force-dynamic";
+
+/**
+ * GET /api/calendars/[slug]
+ *  - ?token=…            → vue éditeur (contenu complet, propriétaire)
+ *  - ?token=…&preview=1  → prévisualisation propriétaire (tout visible sauf si simulate)
+ *  - ?simulate=N         → outil de test : simule le N décembre
+ *  - sinon vue destinataire : le contenu des cases futures est SUPPRIMÉ côté serveur.
+ */
+export async function GET(req: Request, { params }: { params: { slug: string } }) {
+  const url = new URL(req.url);
+  const token = tokenFrom(req);
+  const cal = await prisma.calendar.findUnique({
+    where: { slug: params.slug },
+    include: { days: true },
+  });
+  if (!cal) return NextResponse.json({ error: "Calendrier introuvable" }, { status: 404 });
+
+  const isOwner = !!token && token === cal.editToken;
+  const preview = isOwner && url.searchParams.get("preview") === "1";
+  const asEditor = isOwner && url.searchParams.get("preview") !== "1" && url.searchParams.get("view") !== "recipient";
+
+  // Un brouillon n'est visible que par son créateur.
+  if (cal.status !== "PUBLISHED" && !isOwner) {
+    return NextResponse.json({ error: "Ce calendrier n'est pas encore publié" }, { status: 404 });
+  }
+
+  const dto = serializeCalendar(cal, {
+    isOwner: asEditor || preview,
+    preview,
+    simulate: parseSimulate(url.searchParams.get("simulate")),
+  });
+  return NextResponse.json(dto, { headers: { "Cache-Control": "no-store" } });
+}
+
+export async function PATCH(req: Request, { params }: { params: { slug: string } }) {
+  const cal = await prisma.calendar.findUnique({ where: { slug: params.slug } });
+  if (!cal || cal.editToken !== tokenFrom(req)) {
+    return NextResponse.json({ error: "Non autorisé" }, { status: 401 });
+  }
+  const body = await req.json().catch(() => ({}));
+  const data: { recipientName?: string; senderName?: string; timezone?: string } = {};
+  if (typeof body.recipientName === "string") data.recipientName = body.recipientName.trim().slice(0, 40);
+  if (typeof body.senderName === "string") data.senderName = body.senderName.trim().slice(0, 40);
+  if (typeof body.timezone === "string") {
+    try {
+      new Intl.DateTimeFormat("fr-FR", { timeZone: body.timezone });
+      data.timezone = body.timezone;
+    } catch {
+      return NextResponse.json({ error: "Fuseau horaire invalide" }, { status: 400 });
+    }
+  }
+  await prisma.calendar.update({ where: { id: cal.id }, data });
+  return NextResponse.json({ ok: true });
+}

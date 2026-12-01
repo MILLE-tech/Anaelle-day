@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F3C98F"/><stop offset=".55" stop-color="#E88C6A"/><stop offset="1" stop-color="#7A3E52"/></linearGradient>
+  </defs>
+  <rect width="600" height="400" fill="url(#sky)"/>
+  <circle cx="300" cy="215" r="70" fill="#FFF3D6" opacity=".95"/>
+  <path d="M0 270 Q150 230 300 262 T600 255 V400 H0Z" fill="#2D4739"/>
+  <path d="M0 320 Q200 285 380 315 T600 305 V400 H0Z" fill="#1F3328"/>
+  <g fill="#1E1B18"><circle cx="255" cy="290" r="12"/><rect x="246" y="300" width="18" height="40" rx="8"/><circle cx="300" cy="283" r="12"/><rect x="291" y="293" width="18" height="46" rx="8"/></g>
+  <path d="M268 305 Q278 296 288 305" stroke="#1E1B18" stroke-width="5" fill="none" stroke-linecap="round"/>
+  <text x="300" y="375" font-family="Georgia,serif" font-size="22" fill="#FAF7F2" text-anchor="middle" font-style="italic">Notre balade du 12 août</text>
+</svg>
