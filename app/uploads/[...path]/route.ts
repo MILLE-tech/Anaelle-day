@@ -1,25 +1,15 @@
 import { stat, open } from "fs/promises";
 import path from "path";
+import { UPLOAD_DIR } from "@/lib/paths";
+import { EXT_TO_MIME } from "@/lib/media";
 
 export const dynamic = "force-dynamic";
-
-const TYPES: Record<string, string> = {
-  jpg: "image/jpeg",
-  png: "image/png",
-  webp: "image/webp",
-  gif: "image/gif",
-  webm: "audio/webm",
-  mp3: "audio/mpeg",
-  m4a: "audio/mp4",
-  ogg: "audio/ogg",
-  wav: "audio/wav",
-};
 
 /** Sert les fichiers envoyés à chaud (Next ne sert pas les ajouts à `public/` après démarrage en prod). Gère Range pour l'audio. */
 export async function GET(req: Request, { params }: { params: { path: string[] } }) {
   const name = params.path.join("/");
   if (!/^[A-Za-z0-9._-]+$/.test(name)) return new Response("Not found", { status: 404 });
-  const file = path.join(process.cwd(), "public", "uploads", name);
+  const file = path.join(UPLOAD_DIR, name);
   let size = 0;
   try {
     const s = await stat(file);
@@ -29,7 +19,7 @@ export async function GET(req: Request, { params }: { params: { path: string[] }
     return new Response("Not found", { status: 404 });
   }
   const ext = name.split(".").pop()!.toLowerCase();
-  const type = TYPES[ext] ?? "application/octet-stream";
+  const type = EXT_TO_MIME[ext] ?? "application/octet-stream";
   const range = req.headers.get("range");
   const fh = await open(file, "r");
   try {

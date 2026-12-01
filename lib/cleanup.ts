@@ -1,5 +1,6 @@
 import { unlink } from "fs/promises";
 import path from "path";
+import { UPLOAD_DIR } from "./paths";
 import { prisma } from "./db";
 
 let last = 0;
@@ -19,7 +20,7 @@ export async function cleanupAbandonedDrafts() {
     for (const cal of old) {
       for (const d of cal.days) {
         if (d.mediaUrl?.startsWith("/uploads/")) {
-          await unlink(path.join(process.cwd(), "public", d.mediaUrl)).catch(() => undefined);
+          await unlink(path.join(UPLOAD_DIR, path.basename(d.mediaUrl))).catch(() => undefined);
         }
       }
       await prisma.calendar.delete({ where: { id: cal.id } }).catch(() => undefined);
