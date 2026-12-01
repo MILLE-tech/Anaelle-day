@@ -98,3 +98,8 @@ h1, h2, h3, .font-display { font-family: var(--font-fraunces), Georgia, serif; }
 .sb-final { width: 118px; height: 76px; background: linear-gradient(135deg,#FFE9A8,#F5C25B); }
 @keyframes sbglow { 0%,100% { filter: drop-shadow(0 0 0 rgba(255,214,120,0)); } 50% { filter: drop-shadow(0 0 10px rgba(255,214,120,1)); } }
 .sb-avail { animation: sbglow 2.2s ease-in-out infinite; }
+
+.sb-open .sb-env::after { transform-origin: top center; transform: scaleY(-1); background: #E6D6B8; }
+.sb-open .sb-env .n { margin-top: 8px; }
+.sb-inner::after { display: none !important; }
+.sb-inner.sb-env { background: #FFF8EA !important; }

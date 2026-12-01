@@ -50,11 +50,42 @@ export default function ScrapbookCalendar({ order, byDay, isOpened, breakingDay,
                 {/* version normale */}
                 {!breaking && !opened && face}
                 {!breaking && opened && (
-                  <div className={cls} style={{ opacity: 0.8 }}>
-                    <span className="flex flex-col items-center text-[#3B2410]">
-                      <TypeIcon type={box.type} size={24} />
-                      <Check size={12} className="mt-0.5 opacity-70" />
-                    </span>
+                  <div className="relative" style={{ perspective: 600 }}>
+                    {/* intérieur révélé */}
+                    <div className={`${cls} sb-inner`} style={{ background: "#FFF8EA", boxShadow: "inset 0 0 0 1px #E3D6BF" }}>
+                      <span className="text-[#C84B31]">
+                        <TypeIcon type={box.type} size={26} />
+                      </span>
+                    </div>
+                    {/* face entrouverte */}
+                    {ANIM[kind] === "flip" && (
+                      <div className="absolute inset-0" style={{ transformOrigin: "left center", transform: "rotateY(-42deg)" }}>
+                        {face}
+                      </div>
+                    )}
+                    {ANIM[kind] === "tear" &&
+                      [0, 1].map((side) => (
+                        <div
+                          key={side}
+                          className="absolute inset-0"
+                          style={{
+                            clipPath: side === 0 ? "polygon(0 0,52% 0,46% 33%,54% 66%,48% 100%,0 100%)" : "polygon(52% 0,100% 0,100% 100%,48% 100%,54% 66%,46% 33%)",
+                            transform: side === 0 ? "translateX(-13px) rotate(-5deg)" : "translateX(13px) rotate(5deg)",
+                          }}
+                        >
+                          {face}
+                        </div>
+                      ))}
+                    {kind === "env" && (
+                      <div className="absolute inset-0 sb-open">
+                        {face}
+                      </div>
+                    )}
+                    {kind === "rnd" && (
+                      <div className="absolute inset-0" style={{ transform: "translate(12px,-10px) rotate(24deg)" }}>
+                        {face}
+                      </div>
+                    )}
                   </div>
                 )}
 
