@@ -11,7 +11,7 @@ export default function Toast({ message }: { message: string | null }) {
             initial={{ opacity: 0, y: -16, scale: 0.95 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -12 }}
-            className="rounded-full bg-ink px-5 py-3 text-sm font-medium text-white shadow-soft"
+            className="rounded-full border border-white/20 bg-ink px-5 py-3 text-sm font-medium text-white shadow-soft"
             role="status"
           >
             {message}

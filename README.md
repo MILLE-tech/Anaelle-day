@@ -11,3 +11,5 @@ npm run build && npm start
 - Uploads locaux : `public/uploads/` (servis via `/uploads/...`).
 - 100 % gratuit : pas de paiement, toutes les fonctionnalités incluses.
 - Outil de test de date côté destinataire : `ALLOW_DATE_SIMULATION=false` dans `.env` pour le désactiver côté serveur.
+
+📘 **Guide complet (installation, utilisation, mise en ligne Railway) : voir [GUIDE.md](GUIDE.md).**
