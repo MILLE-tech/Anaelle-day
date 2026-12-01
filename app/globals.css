@@ -70,33 +70,6 @@ h1, h2, h3, .font-display { font-family: var(--font-fraunces), Georgia, serif; }
   .no-print { display: none !important; }
 }
 
-/* ---------- Sapin de Noël ---------- */
-.night-sky {
-  background:
-    radial-gradient(1.5px 1.5px at 12% 8%, rgba(255,255,255,.8), transparent 60%),
-    radial-gradient(1px 1px at 78% 14%, rgba(255,255,255,.7), transparent 60%),
-    radial-gradient(1.5px 1.5px at 33% 22%, rgba(255,255,255,.6), transparent 60%),
-    radial-gradient(1px 1px at 90% 30%, rgba(255,255,255,.6), transparent 60%),
-    radial-gradient(1px 1px at 8% 44%, rgba(255,255,255,.5), transparent 60%),
-    linear-gradient(180deg, #0B1A14 0%, #12271D 45%, #1B3A2C 100%);
-}
-@keyframes snowfall {
-  0% { transform: translate3d(0,-10vh,0); opacity: 0; }
-  10% { opacity: .9; }
-  100% { transform: translate3d(var(--sway, 20px),110vh,0); opacity: .9; }
-}
-.flake {
-  position: absolute; top: 0; border-radius: 9999px; background: #fff;
-  animation: snowfall linear infinite; pointer-events: none;
-}
-@keyframes twinkle { 0%,100% { opacity: .25; } 50% { opacity: 1; } }
-.twinkle { animation: twinkle 1.8s ease-in-out infinite; }
-@keyframes glow-pulse {
-  0%,100% { filter: drop-shadow(0 0 4px rgba(255,214,120,.55)); }
-  50% { filter: drop-shadow(0 0 12px rgba(255,214,120,1)); }
-}
-.glow-pulse { animation: glow-pulse 2.2s ease-in-out infinite; }
-
 /* ---------- Carnet scrapbook ---------- */
 .cork {
   background-color: #C79C6B;

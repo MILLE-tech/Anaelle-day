@@ -9,17 +9,9 @@ import type { CalendarDTO, DayBoxDTO } from "@/lib/types";
 import BoxContent from "./BoxContent";
 import Toast from "./Toast";
 import { useToast } from "./useToast";
-import TreeCalendar from "./TreeCalendar";
+import ClassicCalendar from "./ClassicCalendar";
 import ScrapbookCalendar from "./ScrapbookCalendar";
 
-const FLAKES = Array.from({ length: 30 }, (_, i) => ({
-  left: (i * 37) % 100,
-  size: 2 + (i % 4),
-  dur: 9 + ((i * 7) % 9),
-  delay: (i * 3) % 14,
-  op: 0.35 + ((i * 13) % 50) / 100,
-  sway: ((i % 2 ? 1 : -1) * (10 + ((i * 11) % 30))),
-}));
 
 function seededOrder(seed: string): number[] {
   let h = 1779033703 ^ seed.length;
@@ -58,19 +50,19 @@ export default function CalendarView({ slug, preview, tokenParam }: { slug: stri
   const [breakingDay, setBreakingDay] = useState<number | null>(null);
   const [viewing, setViewing] = useState<DayBoxDTO | null>(null);
   const [shaking, setShaking] = useState<number | null>(null);
-  const [design, setDesign] = useState<"tree" | "scrap">("tree");
+  const [design, setDesign] = useState<"classic" | "scrap">("classic");
   const toast = useToast();
 
   useEffect(() => {
     try {
       const d = localStorage.getItem("pc_design");
-      if (d === "scrap" || d === "tree") setDesign(d);
+      if (d === "scrap" || d === "classic") setDesign(d);
     } catch {
       /* ignore */
     }
   }, []);
   const switchDesign = () => {
-    const next = design === "tree" ? "scrap" : "tree";
+    const next = design === "classic" ? "scrap" : "classic";
     setDesign(next);
     try {
       localStorage.setItem("pc_design", next);
@@ -172,29 +164,23 @@ export default function CalendarView({ slug, preview, tokenParam }: { slug: stri
 
   const openedCount = cal.days.filter((d) => !d.locked && isOpened(d)).length;
   const available = cal.days.filter((d) => !d.locked && !isOpened(d)).length;
-  const flakes = FLAKES;
-  const tree = design === "tree";
+  const classic = design === "classic";
 
   return (
-    <main className={`relative mx-auto min-h-screen max-w-none overflow-hidden px-4 pb-28 pt-6 ${tree ? "night-sky text-[#FAF7F2]" : "cork text-[#3B2410]"}`}>
+    <main className={`relative mx-auto min-h-screen max-w-none overflow-hidden px-4 pb-28 pt-6 ${classic ? "paper-texture text-ink" : "cork text-[#3B2410]"}`}>
       <Toast message={toast.message} />
-      {tree && <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden>
-        {flakes.map((f, i) => (
-          <span key={i} className="flake" style={{ left: `${f.left}%`, width: f.size, height: f.size, animationDuration: `${f.dur}s`, animationDelay: `-${f.delay}s`, opacity: f.op, ["--sway" as string]: `${f.sway}px` }} />
-        ))}
-      </div>}
 
       <button
         onClick={switchDesign}
-        className={`absolute right-3 top-3 z-20 flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold backdrop-blur ${tree ? "border-white/20 bg-white/10 text-white" : "border-[#3B2410]/25 bg-white/60 text-[#3B2410]"}`}
+        className={`absolute right-3 top-3 z-20 flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold backdrop-blur ${classic ? "border-line bg-white text-ink/80" : "border-[#3B2410]/25 bg-white/60 text-[#3B2410]"}`}
         aria-label="Changer de design"
       >
-        <Palette size={14} /> {tree ? "Carnet" : "Sapin"}
+        <Palette size={14} /> {classic ? "Carnet" : "Classique"}
       </button>
 
-      <div className="relative mx-auto max-w-md">
+      <div className={`relative mx-auto ${classic ? "max-w-2xl" : "max-w-md"}`}>
         {cal.preview && (
-          <div className="mb-4 flex items-center justify-between gap-3 rounded-2xl border border-white/10 bg-white/10 px-4 py-3 text-sm">
+          <div className="mb-4 flex items-center justify-between gap-3 rounded-2xl bg-fir px-4 py-3 text-sm text-white">
             <span className="flex items-center gap-2"><Eye size={16} /> Prévisualisation — rien n&apos;est enregistré</span>
             <Link href={`/creer/${slug}`} className="flex items-center gap-1 font-semibold text-gold">
               <ArrowLeft size={14} /> Éditer
@@ -202,20 +188,20 @@ export default function CalendarView({ slug, preview, tokenParam }: { slug: stri
           </div>
         )}
 
-        <header className="mb-2 text-center">
-          <p className={`text-xs font-semibold uppercase tracking-[0.3em] ${tree ? "text-gold" : "text-[#6B4A27]"}`}>Décembre {new Date().getFullYear()}</p>
-          <h1 className={`mt-2 ${tree ? "font-display text-4xl sm:text-5xl font-semibold" : "font-hand text-5xl sm:text-6xl"} leading-tight`}>
+        <header className="mb-6 text-center">
+          <p className={`text-xs font-semibold uppercase tracking-[0.25em] ${classic ? "text-terracotta" : "text-[#6B4A27]"}`}>Décembre {new Date().getFullYear()}</p>
+          <h1 className={`mt-2 leading-tight ${classic ? "font-display text-4xl font-semibold text-fir sm:text-5xl" : "font-hand text-5xl sm:text-6xl"}`}>
             {cal.recipientName ? `Pour ${cal.recipientName}` : "Ton calendrier de l'Avent"}
           </h1>
-          {cal.senderName && <p className={`mt-2 ${tree ? "text-white/70" : "text-[#3B2410]/75"}`}>avec tout l&apos;amour de {cal.senderName} ✨</p>}
-          <p className={`mt-3 inline-block rounded-full border px-4 py-1.5 text-sm ${tree ? "border-white/15 bg-white/10 text-white/80" : "border-[#3B2410]/20 bg-white/55 text-[#3B2410]/85"}`}>
-            {cal.currentDay === 0 ? "Le sapin s'ouvre à partir du 1er décembre" : `${openedCount} / ${Math.min(cal.currentDay, 24)} ${tree ? "boules cassées" : "souvenirs ouverts"}`}
+          {cal.senderName && <p className={`mt-2 ${classic ? "text-ink/70" : "text-[#3B2410]/75"}`}>avec tout l&apos;amour de {cal.senderName} ✨</p>}
+          <p className={`mt-3 inline-block rounded-full border px-4 py-1.5 text-sm ${classic ? "border-line bg-white text-ink/70" : "border-[#3B2410]/20 bg-white/55 text-[#3B2410]/85"}`}>
+            {cal.currentDay === 0 ? "Les cases s'ouvrent à partir du 1er décembre" : `${openedCount} / ${Math.min(cal.currentDay, 24)} cases ouvertes`}
           </p>
         </header>
 
-        {tree ? (
-        <TreeCalendar
-            order={order}
+        {classic ? (
+          <ClassicCalendar
+            order={fullOrder}
             byDay={byDay}
             isOpened={isOpened}
             breakingDay={breakingDay}
@@ -239,16 +225,15 @@ export default function CalendarView({ slug, preview, tokenParam }: { slug: stri
           />
         )}
 
-        <p className={`mt-2 text-center text-sm ${tree ? "text-white/60" : "text-[#3B2410]/70"}`}>
-          {available > 0 ? (tree ? "✨ Touche une boule qui brille pour la casser" : "✨ Touche un souvenir qui brille pour l'ouvrir") : cal.currentDay === 0 ? "Reviens le 1er décembre" : "Tout est ouvert pour aujourd'hui — à demain !"}
-          {" · "}{tree ? "la plus belle surprise est dans l&apos;étoile du 24 ⭐" : "le dernier, le 24, est doré ⭐"}
+        <p className={`mt-4 text-center text-sm ${classic ? "text-ink/60" : "text-[#3B2410]/70"}`}>
+          {available > 0 ? "✨ Touche une case qui brille pour l'ouvrir" : cal.currentDay === 0 ? "Reviens le 1er décembre" : "Tout est ouvert pour aujourd'hui — à demain !"}
         </p>
       </div>
 
       {/* Barre de simulation de date (réservée au créateur) */}
-      {cal.owner && <div className="fixed inset-x-0 bottom-0 z-40 border-t border-white/10 bg-black/50 backdrop-blur">
+      {cal.owner && <div className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-white/90 backdrop-blur">
         <div className="mx-auto flex max-w-2xl items-center gap-2 overflow-x-auto px-3 py-2 text-xs">
-          <span className="flex shrink-0 items-center gap-1 text-white/50">
+          <span className="flex shrink-0 items-center gap-1 text-ink/50">
             <FlaskConical size={14} /> Test
           </span>
           {SIM_OPTIONS.map((o) => (
@@ -256,7 +241,7 @@ export default function CalendarView({ slug, preview, tokenParam }: { slug: stri
               key={o.label}
               onClick={() => setSim(o.value)}
               className={`shrink-0 rounded-full border px-3 py-1.5 font-medium transition ${
-                sim === o.value ? "border-gold bg-gold text-ink" : "border-white/20 bg-white/5 text-white/80 hover:bg-white/10"
+                sim === o.value ? "border-fir bg-fir text-white" : "border-line bg-paper text-ink/70 hover:bg-gold-soft"
               }`}
             >
               {o.label}

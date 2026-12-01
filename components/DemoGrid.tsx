@@ -4,22 +4,19 @@ import { AnimatePresence, motion } from "framer-motion";
 import confetti from "canvas-confetti";
 import { Camera, Heart, Mic, Ticket, X } from "lucide-react";
 import ScratchCard from "./ScratchCard";
-import Bauble from "./Bauble";
 import AudioPlayer from "./AudioPlayer";
 
 type Demo = "note" | "photo" | "voice" | "scratch";
 
-const CASES: { id: Demo; day: number; label: string; icon: React.ReactNode; color: number }[] = [
-  { id: "note", day: 3, label: "Mot doux", icon: <Heart size={18} />, color: 0 },
-  { id: "photo", day: 8, label: "Photo souvenir", icon: <Camera size={18} />, color: 2 },
-  { id: "voice", day: 14, label: "Vocal", icon: <Mic size={18} />, color: 1 },
-  { id: "scratch", day: 21, label: "À gratter", icon: <Ticket size={18} />, color: 4 },
+const CASES: { id: Demo; day: number; label: string; icon: React.ReactNode; skin: string }[] = [
+  { id: "note", day: 3, label: "Mot doux", icon: <Heart size={18} />, skin: "bg-terracotta text-white" },
+  { id: "photo", day: 8, label: "Photo souvenir", icon: <Camera size={18} />, skin: "bg-fir text-white" },
+  { id: "voice", day: 14, label: "Vocal", icon: <Mic size={18} />, skin: "bg-gold text-ink" },
+  { id: "scratch", day: 21, label: "À gratter", icon: <Ticket size={18} />, skin: "bg-[#8E3B2A] text-white" },
 ];
 
 export default function DemoGrid() {
   const [open, setOpen] = useState<Demo | null>(null);
-  const [breaking, setBreaking] = useState<Demo | null>(null);
-  const [done, setDone] = useState<Set<Demo>>(new Set());
   const [speaking, setSpeaking] = useState(false);
   const ctxRef = useRef<AudioContext | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout>>();
@@ -73,47 +70,34 @@ export default function DemoGrid() {
   };
 
   const openCase = (id: Demo, el: HTMLElement) => {
-    if (breaking) return;
-    if (done.has(id)) return setOpen(id);
     const r = el.getBoundingClientRect();
-    setBreaking(id);
     confetti({
-      particleCount: 50,
+      particleCount: 60,
       spread: 70,
-      scalar: 0.8,
       origin: { x: (r.left + r.width / 2) / window.innerWidth, y: (r.top + r.height / 2) / window.innerHeight },
-      colors: ["#C84B31", "#F5D98B", "#2F6B52", "#FFFFFF"],
+      colors: ["#C84B31", "#2D4739", "#D4A373"],
     });
-    setTimeout(() => {
-      setBreaking(null);
-      setDone((d) => new Set(d).add(id));
-      setOpen(id);
-    }, 950);
+    setTimeout(() => setOpen(id), 350);
   };
 
   return (
     <div>
-      <div className="night-sky relative overflow-hidden rounded-3xl px-4 pb-6 pt-10 shadow-soft">
-        <div className="grid grid-cols-4 gap-3 sm:gap-6">
-          {CASES.map((c) => (
-            <div key={c.id} className="text-center">
-              <div className="mx-auto aspect-square w-full max-w-[84px] text-[22px]" onClick={(e) => openCase(c.id, e.currentTarget)}>
-                <Bauble
-                  day={c.day}
-                  colorIndex={c.color}
-                  state={done.has(c.id) ? "opened" : "available"}
-                  breaking={breaking === c.id}
-                  shaking={false}
-                  icon={c.icon}
-                  onClick={() => undefined}
-                />
-              </div>
-              <p className="mt-2 text-[11px] font-medium text-white/70 sm:text-xs">{c.label}</p>
-            </div>
-          ))}
-        </div>
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+        {CASES.map((c) => (
+          <motion.button
+            key={c.id}
+            whileHover={{ y: -4, rotate: -1 }}
+            whileTap={{ scale: 0.94 }}
+            onClick={(e) => openCase(c.id, e.currentTarget)}
+            className={`animate-halo relative flex aspect-square flex-col items-center justify-center rounded-3xl shadow-soft ${c.skin}`}
+          >
+            <span className="absolute inset-2 rounded-2xl border border-white/30" />
+            <span className="font-display text-5xl font-semibold">{c.day}</span>
+            <span className="mt-1 flex items-center gap-1.5 text-xs font-semibold opacity-90">{c.icon} {c.label}</span>
+          </motion.button>
+        ))}
       </div>
-      <p className="mt-3 text-center text-sm text-ink/60">👆 Touche une boule pour la casser</p>
+      <p className="mt-3 text-center text-sm text-ink/60">👆 Touche une case pour essayer</p>
 
       <AnimatePresence>
         {open && (

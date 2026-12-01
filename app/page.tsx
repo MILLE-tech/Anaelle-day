@@ -6,7 +6,7 @@ import Faq from "@/components/Faq";
 const STEPS = [
   { icon: PenLine, title: "Remplis tes 24 cases", text: "On te propose des idées toutes prêtes : mots doux, photos, vocaux, bons à gratter, musiques." },
   { icon: Gift, title: "Publie et offre", text: "Choisis ta formule, publie en un clic et partage le lien (ou une carte QR code imprimée)." },
-  { icon: Send, title: "Il/elle casse une boule par jour", text: "Une boule par jour, du 1er au 23 décembre, et l\u0027étoile le 24. Pas de triche possible, pas de compte à créer." },
+  { icon: Send, title: "Il/elle ouvre chaque jour", text: "Une case par jour, du 1er au 24 décembre. Pas de triche possible, pas de compte à créer." },
 ];
 
 const COMPARE = [
@@ -39,8 +39,8 @@ export default function Home() {
       </section>
 
       <section className="mx-auto max-w-3xl px-5 pb-16">
-        <h2 className="mb-1 text-center font-display text-3xl font-semibold text-fir">Casse une boule</h2>
-        <p className="mb-6 text-center text-ink/70">Voilà ce que ton destinataire découvrira, sur un vrai sapin de Noël.</p>
+        <h2 className="mb-1 text-center font-display text-3xl font-semibold text-fir">Essaie une case</h2>
+        <p className="mb-6 text-center text-ink/70">Voilà ce que ton destinataire découvrira.</p>
         <DemoGrid />
       </section>
 

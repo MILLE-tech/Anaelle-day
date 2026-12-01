@@ -1,8 +1,8 @@
 # Petites Cases — Guide complet (installation, utilisation, mise en ligne)
 
-Calendrier de l'Avent digital : un **sapin de Noël** dont les 23 boules (jours 1 à 23) se **cassent** pour révéler une surprise (mot doux, photo, vocal, bon à gratter, musique). L'**étoile** tout en haut est la case du **24**. Sans compte, 100 % gratuit.
+Calendrier de l'Avent digital : 24 cases numérotées (1 à 24 décembre) qui s'ouvrent jour après jour pour révéler une surprise (mot doux, photo, vocal, bon à gratter, musique). Sans compte, 100 % gratuit.
 
-**Deux designs** : le sapin (par défaut) et le **carnet scrapbook** (polaroïds, tickets, enveloppes…). Le destinataire change de design avec le bouton en haut à droite (le choix est mémorisé sur son téléphone).
+**Deux designs** : le **classique** (grille de volets, par défaut) et le **carnet scrapbook** (polaroïds, tickets, enveloppes…). Le destinataire change de design avec le bouton en haut à droite (le choix est mémorisé sur son téléphone).
 
 ## 1. Ce qu'il faut sur l'ordinateur
 - **Node.js 20 ou plus récent** : https://nodejs.org (version LTS)
@@ -23,11 +23,11 @@ Ouvrir **http://localhost:3000**. La base de données (`prisma/dev.db`) se crée
 1. Page d'accueil → **Créer son calendrier** : 24 idées sont pré-remplies.
 2. Renseigner le prénom du destinataire, le vôtre, le fuseau horaire.
 3. Toucher une case pour la modifier : mot doux, photo, **vocal** (enregistrement dans le navigateur, max 60 s), **bon à gratter**, **musique** (lien Spotify/YouTube). Le bouton **Idée aléatoire** pioche dans ~95 idées.
-4. **Prévisualiser** pour voir le sapin comme le destinataire.
+4. **Prévisualiser** pour voir le calendrier comme le destinataire.
 5. **Publier et offrir** → page de partage : lien à copier, bouton WhatsApp, carte cadeau avec QR code à imprimer.
 6. 🔑 **Garder le lien d'édition** (bandeau en haut de l'éditeur) : sans compte, c'est la seule clé pour modifier le calendrier.
 
-Le destinataire ne peut casser que la boule du jour (ou les précédentes) : le contenu des jours futurs n'est **jamais envoyé** à son téléphone. L'étoile (24) s'ouvre le 24 décembre.
+Le destinataire ne peut ouvrir que la case du jour (ou les précédentes) : le contenu des jours futurs n'est **jamais envoyé** à son téléphone.
 
 La barre « Test » en bas (simulation de date) n'apparaît **que pour le créateur**.
 
