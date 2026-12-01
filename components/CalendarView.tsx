@@ -150,7 +150,7 @@ export default function CalendarView({ slug, preview, tokenParam }: { slug: stri
   const openedCount = cal.days.filter((d) => !d.locked && isOpened(d)).length;
 
   return (
-    <main className="paper-texture mx-auto min-h-screen max-w-2xl px-4 pb-32 pt-6">
+    <main className="paper-texture mx-auto min-h-screen max-w-2xl px-4 pb-28 pt-6">
       <Toast message={toast.message} />
 
       {cal.preview && (
@@ -219,8 +219,8 @@ export default function CalendarView({ slug, preview, tokenParam }: { slug: stri
         })}
       </section>
 
-      {/* Barre de simulation de date */}
-      <div className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-white/90 backdrop-blur">
+      {/* Barre de simulation de date (réservée au créateur) */}
+      {cal.owner && <div className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-white/90 backdrop-blur">
         <div className="mx-auto flex max-w-2xl items-center gap-2 overflow-x-auto px-3 py-2 text-xs">
           <span className="flex shrink-0 items-center gap-1 text-ink/50">
             <FlaskConical size={14} /> Test
@@ -237,7 +237,7 @@ export default function CalendarView({ slug, preview, tokenParam }: { slug: stri
             </button>
           ))}
         </div>
-      </div>
+      </div>}
 
       {/* Modale immersive */}
       <AnimatePresence>

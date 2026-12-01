@@ -49,7 +49,7 @@ export default function Editor({ slug, tokenParam }: { slug: string; tokenParam:
   const load = useCallback(async () => {
     if (!token) return;
     try {
-      setCal(await api<CalendarDTO>(`/api/calendars/${slug}?token=${token}`));
+      setCal(await api<CalendarDTO>(`/api/calendars/${slug}?token=${token}&edit=1`));
     } catch (e) {
       setError((e as Error).message);
     }
@@ -90,6 +90,16 @@ export default function Editor({ slug, tokenParam }: { slug: string; tokenParam:
   const filled = cal.days.filter(isFilled).length;
   const editingBox = cal.days.find((d) => d.dayNumber === editing) ?? null;
 
+  const editUrl = `${location.origin}/creer/${slug}?token=${token}`;
+  const downloadEditLink = () => {
+    const blob = new Blob([`Lien d'édition de ton calendrier (garde-le secret) :\n${editUrl}\n`], { type: "text/plain" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = `calendrier-${slug}-lien-edition.txt`;
+    a.click();
+    URL.revokeObjectURL(a.href);
+  };
+
   const copyEditLink = async () => {
     await navigator.clipboard?.writeText(`${location.origin}/creer/${slug}?token=${token}`).catch(() => undefined);
     toast.show("Lien d'édition copié — garde-le précieusement !");
@@ -103,6 +113,16 @@ export default function Editor({ slug, tokenParam }: { slug: string; tokenParam:
         <button onClick={copyEditLink} className="flex items-center gap-1.5 rounded-full border border-line bg-white px-3 py-1.5 text-xs font-medium text-ink/70">
           <Link2 size={14} /> Lien d&apos;édition
         </button>
+      </div>
+
+      <div className="mb-4 rounded-2xl border border-gold bg-gold-soft/60 p-3 text-sm">
+        <p className="font-semibold">🔑 Garde ton lien d&apos;édition</p>
+        <p className="mt-0.5 text-ink/70">Sans compte, c&apos;est la seule clé pour modifier ce calendrier. Si tu changes d&apos;appareil ou vides ton navigateur, tu le perds.</p>
+        <div className="mt-2 flex flex-wrap gap-2">
+          <button onClick={copyEditLink} className="btn btn-ghost !px-3 !py-1.5 !text-xs">Copier</button>
+          <button onClick={downloadEditLink} className="btn btn-ghost !px-3 !py-1.5 !text-xs">Télécharger</button>
+          <a className="btn btn-ghost !px-3 !py-1.5 !text-xs" href={`mailto:?subject=${encodeURIComponent("Mon lien d'édition - calendrier de l'Avent")}&body=${encodeURIComponent(editUrl)}`}>M&apos;envoyer par e-mail</a>
+        </div>
       </div>
 
       <h1 className="font-display text-3xl font-semibold text-fir sm:text-4xl">Compose ton calendrier</h1>
@@ -157,6 +177,7 @@ export default function Editor({ slug, tokenParam }: { slug: string; tokenParam:
             >
               <span className="font-display text-xl font-semibold leading-none text-ink">{d.dayNumber}</span>
               <TypeIcon type={d.type} size={16} className={ok ? "mt-1.5 text-fir" : "mt-1.5 text-terracotta"} />
+              {d.isOpened && <span className="absolute bottom-1 text-[9px] font-semibold text-ink/40">ouverte</span>}
               {ok && <span className="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-fir" />}
             </motion.button>
           );

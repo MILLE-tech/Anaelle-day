@@ -34,6 +34,8 @@ export interface CalendarDTO {
   preview: boolean;
   simulated: boolean;
   editable: boolean;
+  /** token d'édition valide présent (le créateur) */
+  owner: boolean;
   days: DayBoxDTO[];
 }
 

@@ -27,7 +27,7 @@ export default function SharePage({ slug, tokenParam }: { slug: string; tokenPar
 
   useEffect(() => {
     if (!token) return;
-    api<CalendarDTO>(`/api/calendars/${slug}?token=${token}`).then(setCal).catch((e) => setError(e.message));
+    api<CalendarDTO>(`/api/calendars/${slug}?token=${token}&edit=1`).then(setCal).catch((e) => setError(e.message));
   }, [slug, token]);
 
   useEffect(() => {
@@ -94,6 +94,25 @@ export default function SharePage({ slug, tokenParam }: { slug: string; tokenPar
           <a href={`/c/${slug}`} target="_blank" rel="noreferrer" className="btn btn-fir mt-2 w-full"><Eye size={16} /> Ouvrir comme le destinataire</a>
         </section>
       </div>
+
+      <section className="card no-print mt-6 p-4 text-sm">
+        <p className="font-semibold">🔑 Ton lien d&apos;édition (secret)</p>
+        <p className="mt-0.5 text-ink/70">Garde-le pour modifier les cases non ouvertes plus tard.</p>
+        <div className="mt-2 flex flex-wrap gap-2">
+          <button
+            className="btn btn-ghost !px-3 !py-1.5 !text-xs"
+            onClick={() => navigator.clipboard.writeText(`${location.origin}/creer/${slug}?token=${token}`).then(() => toast.show("Lien d'édition copié ✓"))}
+          >
+            Copier
+          </button>
+          <a
+            className="btn btn-ghost !px-3 !py-1.5 !text-xs"
+            href={`mailto:?subject=${encodeURIComponent("Mon lien d'édition - calendrier de l'Avent")}&body=${encodeURIComponent(`${location.origin}/creer/${slug}?token=${token}`)}`}
+          >
+            M&apos;envoyer par e-mail
+          </a>
+        </div>
+      </section>
 
       <section className="mt-8">
         <h2 className="no-print font-display text-2xl font-semibold">Carte cadeau imprimable</h2>

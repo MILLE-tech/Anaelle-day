@@ -2,10 +2,16 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 import { makeSlug, makeToken } from "@/lib/slug";
 import { defaultDraftIdeas } from "@/lib/ideas";
+import { clientIp, rateLimit } from "@/lib/rate";
+import { cleanupAbandonedDrafts } from "@/lib/cleanup";
 
 export const dynamic = "force-dynamic";
 
 export async function POST(req: Request) {
+  if (!rateLimit(`create:${clientIp(req)}`, 15, 3600_000)) {
+    return NextResponse.json({ error: "Trop de créations, réessaie dans une heure." }, { status: 429 });
+  }
+  void cleanupAbandonedDrafts();
   let body: { recipientName?: string; senderName?: string; timezone?: string } = {};
   try {
     body = await req.json();

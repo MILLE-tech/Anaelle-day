@@ -14,6 +14,22 @@ export interface BoxLike {
 
 const isUrl = (s: string | null) => !!s && /^https?:\/\//i.test(s.trim());
 
+function embedUrl(link: string): string | null {
+  try {
+    const u = new URL(link.trim());
+    if (u.hostname.endsWith("spotify.com")) {
+      const m = u.pathname.match(/\/(track|album|playlist|episode)\/([A-Za-z0-9]+)/);
+      return m ? `https://open.spotify.com/embed/${m[1]}/${m[2]}` : null;
+    }
+    let id: string | null = null;
+    if (u.hostname === "youtu.be") id = u.pathname.slice(1);
+    else if (u.hostname.endsWith("youtube.com")) id = u.searchParams.get("v") ?? u.pathname.match(/\/(?:embed|shorts)\/([\w-]+)/)?.[1] ?? null;
+    return id && /^[\w-]{6,20}$/.test(id) ? `https://www.youtube-nocookie.com/embed/${id}` : null;
+  } catch {
+    return null;
+  }
+}
+
 function platform(link: string): string {
   if (/spotify/i.test(link)) return "Spotify";
   if (/youtu/i.test(link)) return "YouTube";
@@ -50,6 +66,15 @@ export default function BoxContent({ box, onScratch }: { box: BoxLike; onScratch
               <p className="truncate font-semibold">{!isUrl(box.musicLink) && box.musicLink ? box.musicLink : title || "Pour toi"}</p>
             </div>
           </div>
+          {isUrl(box.musicLink) && embedUrl(box.musicLink!) && (
+            <iframe
+              src={embedUrl(box.musicLink!)!}
+              title="Lecteur musique"
+              className="mt-3 h-[152px] w-full rounded-xl border-0"
+              allow="autoplay; encrypted-media; clipboard-write"
+              loading="lazy"
+            />
+          )}
           {isUrl(box.musicLink) && (
             <a href={box.musicLink!} target="_blank" rel="noopener noreferrer" className="btn mt-3 w-full bg-white text-fir">
               <ExternalLink size={16} /> Écouter sur {platform(box.musicLink!)}

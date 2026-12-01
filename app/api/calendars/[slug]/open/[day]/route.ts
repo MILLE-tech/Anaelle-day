@@ -25,6 +25,7 @@ export async function POST(req: Request, { params }: { params: { slug: string; d
     isOwner,
     preview,
     simulate: parseSimulate(url.searchParams.get("simulate")),
+    canSimulate: isOwner,
   });
   if (dayNumber > currentDay) {
     return NextResponse.json({ error: "Patience ! Cette case n'est pas encore ouverte.", locked: true }, { status: 403 });

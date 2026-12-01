@@ -3,6 +3,7 @@ import { mkdir, writeFile } from "fs/promises";
 import path from "path";
 import { prisma } from "@/lib/db";
 import { randomCode } from "@/lib/slug";
+import { rateLimit } from "@/lib/rate";
 
 export const dynamic = "force-dynamic";
 
@@ -33,6 +34,10 @@ export async function POST(req: Request) {
   const cal = await prisma.calendar.findUnique({ where: { slug } });
   if (!cal || !token || cal.editToken !== token) {
     return NextResponse.json({ error: "Non autorisé" }, { status: 401 });
+  }
+
+  if (!rateLimit(`upload:${cal.id}`, 60, 24 * 3600_000)) {
+    return NextResponse.json({ error: "Limite d'envois atteinte pour aujourd'hui." }, { status: 429 });
   }
 
   const file = form.get("file");

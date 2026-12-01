@@ -19,6 +19,24 @@ async function upload(slug: string, token: string, file: Blob, name: string): Pr
   return data.url as string;
 }
 
+/** Redimensionne (max 1600 px) et compresse en JPEG avant envoi (hors GIF). */
+async function compressImage(file: File): Promise<File> {
+  if (file.type === "image/gif" || !file.type.startsWith("image/")) return file;
+  try {
+    const bmp = await createImageBitmap(file);
+    const scale = Math.min(1, 1600 / Math.max(bmp.width, bmp.height));
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.round(bmp.width * scale);
+    canvas.height = Math.round(bmp.height * scale);
+    canvas.getContext("2d")!.drawImage(bmp, 0, 0, canvas.width, canvas.height);
+    const blob = await new Promise<Blob | null>((r) => canvas.toBlob(r, "image/jpeg", 0.82));
+    if (!blob || blob.size >= file.size) return file;
+    return new File([blob], file.name.replace(/\.\w+$/, "") + ".jpg", { type: "image/jpeg" });
+  } catch {
+    return file;
+  }
+}
+
 const placeholders: Record<BoxType, { title: string; message: string }> = {
   NOTE: { title: "Titre court ou question", message: "Écris ton mot doux…" },
   PHOTO: { title: "Titre de la photo", message: "Légende (facultatif)" },
@@ -64,7 +82,8 @@ export default function DayEditor({ slug, token, box, onClose, onSaved, onNaviga
     setPhotoUrl(URL.createObjectURL(file)); // aperçu immédiat
     setBusy(true);
     try {
-      setPhotoUrl(await upload(slug, token, file, file.name));
+      const small = await compressImage(file);
+      setPhotoUrl(await upload(slug, token, small, small.name));
     } catch (e) {
       setPhotoUrl(null);
       setError((e as Error).message);
@@ -74,6 +93,7 @@ export default function DayEditor({ slug, token, box, onClose, onSaved, onNaviga
   };
 
   const save = async (next?: number) => {
+    if (box.isOpened) return next ? onNavigate(next) : onClose();
     setSaving(true);
     setError(null);
     const mediaUrl = type === "PHOTO" ? photoUrl : type === "VOICE" ? voiceUrl : null;
@@ -131,6 +151,10 @@ export default function DayEditor({ slug, token, box, onClose, onSaved, onNaviga
         </header>
 
         <div className="space-y-4 overflow-y-auto px-5 py-4">
+          {box.isOpened && (
+            <p className="rounded-xl bg-gold-soft p-3 text-sm">🔒 Cette case a déjà été ouverte par le destinataire : elle ne peut plus être modifiée.</p>
+          )}
+          <fieldset disabled={box.isOpened} className="space-y-4 border-0 p-0">
           <div className="grid grid-cols-5 gap-1.5 rounded-2xl bg-line/60 p-1">
             {BOX_TYPES.map((t) => (
               <button
@@ -212,12 +236,13 @@ export default function DayEditor({ slug, token, box, onClose, onSaved, onNaviga
             </div>
           )}
 
+          </fieldset>
           {error && <p className="text-sm text-terracotta">{error}</p>}
         </div>
 
         <footer className="border-t border-line px-5 py-3">
           <button onClick={() => save()} disabled={saving || busy} className="btn btn-primary w-full">
-            {saving ? "Enregistrement…" : "Enregistrer la case"}
+            {box.isOpened ? "Fermer" : saving ? "Enregistrement…" : "Enregistrer la case"}
           </button>
         </footer>
       </motion.div>

@@ -29,6 +29,10 @@ export async function PUT(req: Request, { params }: { params: { slug: string; da
   if (!cal || cal.editToken !== tokenFrom(req)) {
     return NextResponse.json({ error: "Non autorisé" }, { status: 401 });
   }
+  const existing = await prisma.dayBox.findUnique({ where: { calendarId_dayNumber: { calendarId: cal.id, dayNumber } } });
+  if (existing?.isOpened) {
+    return NextResponse.json({ error: "Cette case a déjà été ouverte : elle ne peut plus être modifiée." }, { status: 409 });
+  }
   const body = await req.json().catch(() => ({}));
   const data: Record<string, unknown> = {};
   if (typeof body.type === "string" && (BOX_TYPES as string[]).includes(body.type)) data.type = body.type;

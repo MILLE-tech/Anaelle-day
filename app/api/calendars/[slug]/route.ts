@@ -7,9 +7,9 @@ export const dynamic = "force-dynamic";
 
 /**
  * GET /api/calendars/[slug]
- *  - ?token=…            → vue éditeur (contenu complet, propriétaire)
+ *  - ?token=…&edit=1     → vue éditeur (contenu complet, propriétaire)
  *  - ?token=…&preview=1  → prévisualisation propriétaire (tout visible sauf si simulate)
- *  - ?simulate=N         → outil de test : simule le N décembre
+ *  - ?simulate=N         → outil de test réservé au créateur (token valide) : simule le N décembre
  *  - sinon vue destinataire : le contenu des cases futures est SUPPRIMÉ côté serveur.
  */
 export async function GET(req: Request, { params }: { params: { slug: string } }) {
@@ -23,7 +23,7 @@ export async function GET(req: Request, { params }: { params: { slug: string } }
 
   const isOwner = !!token && token === cal.editToken;
   const preview = isOwner && url.searchParams.get("preview") === "1";
-  const asEditor = isOwner && url.searchParams.get("preview") !== "1" && url.searchParams.get("view") !== "recipient";
+  const asEditor = isOwner && url.searchParams.get("edit") === "1";
 
   // Un brouillon n'est visible que par son créateur.
   if (cal.status !== "PUBLISHED" && !isOwner) {
@@ -34,6 +34,7 @@ export async function GET(req: Request, { params }: { params: { slug: string } }
     isOwner: asEditor || preview,
     preview,
     simulate: parseSimulate(url.searchParams.get("simulate")),
+    canSimulate: isOwner,
   });
   return NextResponse.json(dto, { headers: { "Cache-Control": "no-store" } });
 }

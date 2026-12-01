@@ -9,10 +9,12 @@ export interface ViewOpts {
   preview: boolean;
   /** simulation de jour (0..31) ou null */
   simulate: number | null;
+  /** le créateur (token valide) peut simuler une date */
+  canSimulate: boolean;
 }
 
 export function effectiveDay(cal: Calendar, opts: ViewOpts): { day: number; simulated: boolean } {
-  if (opts.simulate !== null && simulationAllowed()) {
+  if (opts.simulate !== null && opts.canSimulate && simulationAllowed()) {
     return { day: Math.max(0, Math.min(24, opts.simulate)), simulated: true };
   }
   if (opts.preview && opts.isOwner) return { day: 24, simulated: false };
@@ -64,6 +66,7 @@ export function serializeCalendar(cal: Calendar & { days: DayBox[] }, opts: View
     preview: opts.preview && opts.isOwner,
     simulated,
     editable: editorMode,
+    owner: opts.canSimulate,
     days,
   };
 }
