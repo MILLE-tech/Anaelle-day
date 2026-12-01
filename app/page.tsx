@@ -23,7 +23,7 @@ export default function Home() {
     <main className="paper-texture">
       <header className="mx-auto flex max-w-5xl items-center justify-between px-5 py-5">
         <span className="font-display text-2xl font-semibold text-terracotta">Petites Cases</span>
-        <a href="#tarifs" className="text-sm font-semibold text-fir">Tarifs</a>
+        <a href="#gratuit" className="text-sm font-semibold text-fir">Gratuit</a>
       </header>
 
       <section className="mx-auto max-w-3xl px-5 pb-14 pt-8 text-center">
@@ -35,7 +35,7 @@ export default function Home() {
           Mots doux, photos souvenirs, vocaux, bons à gratter… Crée un calendrier de l&apos;Avent personnalisé en quelques minutes, sans compte, et partage-le d&apos;un simple lien.
         </p>
         <div className="mt-8"><CreateButton /></div>
-        <p className="mt-3 text-sm text-ink/50">Sans inscription · Idées pré-remplies · Dès 4,99 €</p>
+        <p className="mt-3 text-sm text-ink/50">Sans inscription · Idées pré-remplies · 100 % gratuit</p>
       </section>
 
       <section className="mx-auto max-w-3xl px-5 pb-16">
@@ -76,31 +76,17 @@ export default function Home() {
         </div>
       </section>
 
-      <section id="tarifs" className="mx-auto max-w-3xl px-5 pb-16">
-        <h2 className="mb-2 text-center font-display text-3xl font-semibold text-fir">Une tarification claire</h2>
-        <p className="mb-8 text-center text-ink/70">Un seul paiement, pas d&apos;abonnement. Crée gratuitement, paie à la publication.</p>
-        <div className="grid gap-4 sm:grid-cols-2">
-          <div className="card p-6">
-            <h3 className="font-display text-2xl font-semibold">Essentiel</h3>
-            <p className="mt-1 font-display text-4xl font-semibold text-terracotta">4,99 €</p>
-            <ul className="mt-4 space-y-2 text-sm">
-              {["24 cases personnalisées", "Mots doux, photos, vocaux", "Bons à gratter interactifs", "Lien de partage + WhatsApp"].map((f) => (
-                <li key={f} className="flex gap-2"><Check size={16} className="mt-0.5 text-fir" /> {f}</li>
-              ))}
-            </ul>
-          </div>
-          <div className="relative rounded-3xl border-2 border-terracotta bg-white p-6 shadow-soft">
-            <span className="absolute -top-3 right-5 rounded-full bg-gold px-3 py-1 text-xs font-bold">Recommandé</span>
-            <h3 className="font-display text-2xl font-semibold">Premium</h3>
-            <p className="mt-1 font-display text-4xl font-semibold text-terracotta">7,99 €</p>
-            <ul className="mt-4 space-y-2 text-sm">
-              {["Tout l'Essentiel", "Chansons dédicacées Spotify / YouTube", "Carte cadeau avec QR code imprimable", "Idéale à glisser sous le sapin"].map((f) => (
-                <li key={f} className="flex gap-2"><Check size={16} className="mt-0.5 text-fir" /> {f}</li>
-              ))}
-            </ul>
-          </div>
+      <section id="gratuit" className="mx-auto max-w-3xl px-5 pb-16">
+        <div className="card p-8 text-center">
+          <h2 className="font-display text-3xl font-semibold text-fir">100 % gratuit</h2>
+          <p className="mt-2 text-ink/70">Aucun paiement, aucun compte. Toutes les fonctionnalités sont incluses.</p>
+          <ul className="mx-auto mt-5 max-w-sm space-y-2 text-left text-sm">
+            {["24 cases personnalisées", "Mots doux, photos, vocaux", "Bons à gratter interactifs", "Chansons dédicacées Spotify / YouTube", "Lien de partage + WhatsApp", "Carte cadeau avec QR code imprimable"].map((f) => (
+              <li key={f} className="flex gap-2"><Check size={16} className="mt-0.5 text-fir" /> {f}</li>
+            ))}
+          </ul>
+          <div className="mt-6"><CreateButton label="Créer mon calendrier" /></div>
         </div>
-        <div className="mt-8 text-center"><CreateButton label="Commencer gratuitement" /></div>
       </section>
 
       <section className="mx-auto max-w-2xl px-5 pb-20">
@@ -109,7 +95,7 @@ export default function Home() {
       </section>
 
       <footer className="border-t border-line py-8 text-center text-sm text-ink/50">
-        <span className="inline-flex items-center gap-1"><Mic size={14} /> Fait avec amour pour Noël · Projet de démonstration (paiement simulé)</span>
+        <span className="inline-flex items-center gap-1"><Mic size={14} /> Fait avec amour pour Noël · 100 % gratuit</span>
       </footer>
     </main>
   );

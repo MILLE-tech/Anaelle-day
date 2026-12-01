@@ -9,5 +9,5 @@ npm run build && npm start
 ```
 
 - Uploads locaux : `public/uploads/` (servis via `/uploads/...`).
-- Paiement simulé (Essentiel 4,99 € / Premium 7,99 €).
+- 100 % gratuit : pas de paiement, toutes les fonctionnalités incluses.
 - Outil de test de date côté destinataire : `ALLOW_DATE_SIMULATION=false` dans `.env` pour le désactiver côté serveur.

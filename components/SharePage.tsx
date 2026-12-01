@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import QRCode from "qrcode";
-import { Check, Copy, Eye, Lock, MessageCircle, Pencil, Printer } from "lucide-react";
+import { Check, Copy, Eye, MessageCircle, Pencil, Printer } from "lucide-react";
 import { api, getToken, setToken } from "@/lib/client";
 import type { CalendarDTO } from "@/lib/types";
 import Toast from "./Toast";
@@ -15,8 +15,7 @@ export default function SharePage({ slug, tokenParam }: { slug: string; tokenPar
   const [cal, setCal] = useState<CalendarDTO | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [qr, setQr] = useState<string | null>(null);
-  const [upgrading, setUpgrading] = useState(false);
-  const [url, setUrl] = useState("");
+    const [url, setUrl] = useState("");
 
   useEffect(() => {
     const t = tokenParam ?? getToken(slug);
@@ -57,7 +56,6 @@ export default function SharePage({ slug, tokenParam }: { slug: string; tokenPar
     );
 
   const name = cal.recipientName || "toi";
-  const premium = cal.plan === "PREMIUM";
   const waText = `🎄 ${cal.recipientName ? cal.recipientName + ", t" : "T"}on calendrier de l'Avent t'attend ! 24 petites surprises à ouvrir jusqu'à Noël${cal.senderName ? ` (de la part de ${cal.senderName})` : ""} 🎁\n${url}`;
 
   const copy = async () => {
@@ -66,20 +64,6 @@ export default function SharePage({ slug, tokenParam }: { slug: string; tokenPar
       toast.show("Lien copié ✓");
     } catch {
       toast.show("Copie impossible : sélectionne le lien manuellement");
-    }
-  };
-
-  const upgrade = async () => {
-    setUpgrading(true);
-    try {
-      await new Promise((r) => setTimeout(r, 600));
-      await api(`/api/calendars/${slug}/publish`, { method: "POST", token, body: JSON.stringify({ plan: "PREMIUM" }) });
-      setCal({ ...cal, plan: "PREMIUM" });
-      toast.show("Premium activé (paiement simulé) ✨");
-    } catch (e) {
-      toast.show((e as Error).message);
-    } finally {
-      setUpgrading(false);
     }
   };
 
@@ -118,7 +102,7 @@ export default function SharePage({ slug, tokenParam }: { slug: string; tokenPar
         <div className="relative">
           <div
             id="print-card"
-            className={`overflow-hidden rounded-3xl border-2 border-gold bg-white p-6 text-center shadow-soft ${premium ? "" : "pointer-events-none select-none blur-[3px]"}`}
+            className={`overflow-hidden rounded-3xl border-2 border-gold bg-white p-6 text-center shadow-soft `}
           >
             <div className="rounded-2xl border border-dashed border-gold p-6">
               <p className="text-xs font-semibold uppercase tracking-[0.3em] text-terracotta">Petites Cases · Noël</p>
@@ -135,22 +119,11 @@ export default function SharePage({ slug, tokenParam }: { slug: string; tokenPar
               {cal.senderName && <p className="mt-4 font-display text-lg italic text-terracotta">Avec tout mon amour, {cal.senderName} ❤️</p>}
             </div>
           </div>
-          {!premium && (
-            <div className="no-print absolute inset-0 flex flex-col items-center justify-center gap-3 rounded-3xl bg-white/70 p-4 text-center">
-              <Lock className="text-terracotta" />
-              <p className="font-semibold">La carte QR code est incluse dans la formule Premium</p>
-              <button onClick={upgrade} disabled={upgrading} className="btn btn-primary">
-                {upgrading ? "Activation…" : "Activer Premium (+3,00 € — simulé)"}
-              </button>
-            </div>
-          )}
         </div>
 
-        {premium && (
-          <button onClick={() => window.print()} className="btn btn-primary no-print mt-4 w-full">
-            <Printer size={18} /> Imprimer / Sauvegarder en PDF
-          </button>
-        )}
+        <button onClick={() => window.print()} className="btn btn-primary no-print mt-4 w-full">
+          <Printer size={18} /> Imprimer / Sauvegarder en PDF
+        </button>
       </section>
     </main>
   );

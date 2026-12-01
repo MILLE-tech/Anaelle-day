@@ -110,7 +110,7 @@ export default function Editor({ slug, tokenParam }: { slug: string; tokenParam:
 
       {cal.status === "PUBLISHED" && (
         <Link href={`/creer/${slug}/partage`} className="mt-4 flex items-center justify-between rounded-2xl bg-fir px-4 py-3 text-sm text-white">
-          <span className="flex items-center gap-2"><Check size={16} /> Calendrier publié ({cal.plan === "PREMIUM" ? "Premium" : "Essentiel"})</span>
+          <span className="flex items-center gap-2"><Check size={16} /> Calendrier publié</span>
           <span className="font-semibold text-gold">Partager →</span>
         </Link>
       )}
@@ -171,7 +171,7 @@ export default function Editor({ slug, tokenParam }: { slug: string; tokenParam:
             <Eye size={18} /> Prévisualiser
           </a>
           <button onClick={() => setPublishing(true)} className="btn btn-primary flex-[1.4]">
-            <Gift size={18} /> Publier et offrir
+            <Gift size={18} /> {cal.status === "PUBLISHED" ? "Partager" : "Publier et offrir"}
           </button>
         </div>
       </div>

@@ -38,14 +38,13 @@ export async function POST(req: Request, { params }: { params: { slug: string; d
       data: { isOpened: true, openedAt: new Date() },
     });
   }
-  const hideMusic = cal.plan !== "PREMIUM";
   return NextResponse.json({
     dayNumber: box.dayNumber,
     type: box.type,
     title: box.title,
     message: box.message,
     mediaUrl: box.mediaUrl,
-    musicLink: hideMusic ? null : box.musicLink,
+    musicLink: box.musicLink,
     isOpened: box.isOpened,
     locked: false,
   });

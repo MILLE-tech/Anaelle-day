@@ -142,7 +142,6 @@ export default function DayEditor({ slug, token, box, onClose, onSaved, onNaviga
               >
                 <TypeIcon type={t} size={18} />
                 {TYPE_LABELS[t]}
-                {t === "MUSIC" && <span className="absolute -right-0.5 -top-1.5 rounded-full bg-gold px-1.5 text-[9px] font-bold text-ink">PREMIUM</span>}
               </button>
             ))}
           </div>
@@ -192,7 +191,6 @@ export default function DayEditor({ slug, token, box, onClose, onSaved, onNaviga
             <label className="block text-xs font-semibold text-ink/60">
               Lien Spotify / YouTube (ou titre de la chanson)
               <input className="input mt-1 text-base font-normal text-ink" value={musicLink} maxLength={300} placeholder="https://open.spotify.com/track/…" onChange={(e) => setMusicLink(e.target.value)} />
-              <span className="mt-1 block font-normal text-ink/50">Disponible avec la formule Premium : sans elle, le lien ne s&apos;affichera pas chez le destinataire.</span>
             </label>
           )}
 

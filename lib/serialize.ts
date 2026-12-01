@@ -23,7 +23,6 @@ export function effectiveDay(cal: Calendar, opts: ViewOpts): { day: number; simu
 export function serializeCalendar(cal: Calendar & { days: DayBox[] }, opts: ViewOpts): CalendarDTO {
   const { day: currentDay, simulated } = effectiveDay(cal, opts);
   const editorMode = opts.isOwner && !opts.preview;
-  const premium = cal.plan === "PREMIUM";
 
   const days: DayBoxDTO[] = [...cal.days]
     .sort((a, b) => a.dayNumber - b.dayNumber)
@@ -41,15 +40,13 @@ export function serializeCalendar(cal: Calendar & { days: DayBox[] }, opts: View
           locked: true,
         };
       }
-      // La musique est une option Premium : hors édition, on masque le lien sinon.
-      const hideMusic = !editorMode && !premium;
       return {
         dayNumber: d.dayNumber,
         type: d.type as BoxType,
         title: d.title,
         message: d.message,
         mediaUrl: d.mediaUrl,
-        musicLink: hideMusic ? null : d.musicLink,
+        musicLink: d.musicLink,
         isOpened: d.isOpened,
         locked: false,
       };
