@@ -2,6 +2,8 @@
 
 Calendrier de l'Avent digital : un **sapin de Noël** dont les 23 boules (jours 1 à 23) se **cassent** pour révéler une surprise (mot doux, photo, vocal, bon à gratter, musique). L'**étoile** tout en haut est la case du **24**. Sans compte, 100 % gratuit.
 
+**Deux designs** : le sapin (par défaut) et le **carnet scrapbook** (polaroïds, tickets, enveloppes…). Le destinataire change de design avec le bouton en haut à droite (le choix est mémorisé sur son téléphone).
+
 ## 1. Ce qu'il faut sur l'ordinateur
 - **Node.js 20 ou plus récent** : https://nodejs.org (version LTS)
 - Un navigateur récent (Chrome, Edge, Safari, Firefox)

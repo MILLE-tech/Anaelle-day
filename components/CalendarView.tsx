@@ -3,13 +3,14 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
 import confetti from "canvas-confetti";
-import { FlaskConical, X, Eye, ArrowLeft } from "lucide-react";
+import { FlaskConical, X, Eye, ArrowLeft, Palette } from "lucide-react";
 import { api, getToken, setToken } from "@/lib/client";
 import type { CalendarDTO, DayBoxDTO } from "@/lib/types";
 import BoxContent from "./BoxContent";
 import Toast from "./Toast";
 import { useToast } from "./useToast";
 import TreeCalendar from "./TreeCalendar";
+import ScrapbookCalendar from "./ScrapbookCalendar";
 
 const FLAKES = Array.from({ length: 30 }, (_, i) => ({
   left: (i * 37) % 100,
@@ -57,7 +58,26 @@ export default function CalendarView({ slug, preview, tokenParam }: { slug: stri
   const [breakingDay, setBreakingDay] = useState<number | null>(null);
   const [viewing, setViewing] = useState<DayBoxDTO | null>(null);
   const [shaking, setShaking] = useState<number | null>(null);
+  const [design, setDesign] = useState<"tree" | "scrap">("tree");
   const toast = useToast();
+
+  useEffect(() => {
+    try {
+      const d = localStorage.getItem("pc_design");
+      if (d === "scrap" || d === "tree") setDesign(d);
+    } catch {
+      /* ignore */
+    }
+  }, []);
+  const switchDesign = () => {
+    const next = design === "tree" ? "scrap" : "tree";
+    setDesign(next);
+    try {
+      localStorage.setItem("pc_design", next);
+    } catch {
+      /* ignore */
+    }
+  };
   const refs = useRef<Record<number, HTMLElement | null>>({});
 
   useEffect(() => {
@@ -84,7 +104,8 @@ export default function CalendarView({ slug, preview, tokenParam }: { slug: stri
     load();
   }, [load]);
 
-  const order = useMemo(() => seededOrder(slug).filter((n) => n !== 24), [slug]);
+  const fullOrder = useMemo(() => seededOrder(slug), [slug]);
+  const order = useMemo(() => fullOrder.filter((n) => n !== 24), [fullOrder]);
   const byDay = useMemo(() => new Map(cal?.days.map((d) => [d.dayNumber, d])), [cal]);
 
   const isOpened = (d: DayBoxDTO) => d.isOpened || localOpened.has(d.dayNumber);
@@ -97,8 +118,8 @@ export default function CalendarView({ slug, preview, tokenParam }: { slug: stri
       setTimeout(() => setShaking(null), 500);
       toast.show(
         cal.currentDay === 0
-          ? "Patience ! Le sapin s'ouvrira le 1er décembre 🎄"
-          : `Patience ! Cette boule s'ouvrira le ${n === 1 ? "1er" : n} décembre`
+          ? "Patience ! Le calendrier s'ouvrira le 1er décembre 🎄"
+          : `Patience ! Cette case s'ouvrira le ${n === 1 ? "1er" : n} décembre`
       );
       return;
     }
@@ -152,15 +173,24 @@ export default function CalendarView({ slug, preview, tokenParam }: { slug: stri
   const openedCount = cal.days.filter((d) => !d.locked && isOpened(d)).length;
   const available = cal.days.filter((d) => !d.locked && !isOpened(d)).length;
   const flakes = FLAKES;
+  const tree = design === "tree";
 
   return (
-    <main className="night-sky relative mx-auto min-h-screen max-w-none overflow-hidden px-4 pb-28 pt-6 text-[#FAF7F2]">
+    <main className={`relative mx-auto min-h-screen max-w-none overflow-hidden px-4 pb-28 pt-6 ${tree ? "night-sky text-[#FAF7F2]" : "cork text-[#3B2410]"}`}>
       <Toast message={toast.message} />
-      <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden>
+      {tree && <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden>
         {flakes.map((f, i) => (
           <span key={i} className="flake" style={{ left: `${f.left}%`, width: f.size, height: f.size, animationDuration: `${f.dur}s`, animationDelay: `-${f.delay}s`, opacity: f.op, ["--sway" as string]: `${f.sway}px` }} />
         ))}
-      </div>
+      </div>}
+
+      <button
+        onClick={switchDesign}
+        className={`absolute right-3 top-3 z-20 flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold backdrop-blur ${tree ? "border-white/20 bg-white/10 text-white" : "border-[#3B2410]/25 bg-white/60 text-[#3B2410]"}`}
+        aria-label="Changer de design"
+      >
+        <Palette size={14} /> {tree ? "Carnet" : "Sapin"}
+      </button>
 
       <div className="relative mx-auto max-w-md">
         {cal.preview && (
@@ -173,31 +203,45 @@ export default function CalendarView({ slug, preview, tokenParam }: { slug: stri
         )}
 
         <header className="mb-2 text-center">
-          <p className="text-xs font-semibold uppercase tracking-[0.3em] text-gold">Décembre {new Date().getFullYear()}</p>
-          <h1 className="mt-2 font-display text-4xl font-semibold leading-tight sm:text-5xl">
+          <p className={`text-xs font-semibold uppercase tracking-[0.3em] ${tree ? "text-gold" : "text-[#6B4A27]"}`}>Décembre {new Date().getFullYear()}</p>
+          <h1 className={`mt-2 ${tree ? "font-display text-4xl sm:text-5xl font-semibold" : "font-hand text-5xl sm:text-6xl"} leading-tight`}>
             {cal.recipientName ? `Pour ${cal.recipientName}` : "Ton calendrier de l'Avent"}
           </h1>
-          {cal.senderName && <p className="mt-2 text-white/70">avec tout l&apos;amour de {cal.senderName} ✨</p>}
-          <p className="mt-3 inline-block rounded-full border border-white/15 bg-white/10 px-4 py-1.5 text-sm text-white/80">
-            {cal.currentDay === 0 ? "Le sapin s'ouvre à partir du 1er décembre" : `${openedCount} / ${Math.min(cal.currentDay, 24)} boules cassées`}
+          {cal.senderName && <p className={`mt-2 ${tree ? "text-white/70" : "text-[#3B2410]/75"}`}>avec tout l&apos;amour de {cal.senderName} ✨</p>}
+          <p className={`mt-3 inline-block rounded-full border px-4 py-1.5 text-sm ${tree ? "border-white/15 bg-white/10 text-white/80" : "border-[#3B2410]/20 bg-white/55 text-[#3B2410]/85"}`}>
+            {cal.currentDay === 0 ? "Le sapin s'ouvre à partir du 1er décembre" : `${openedCount} / ${Math.min(cal.currentDay, 24)} ${tree ? "boules cassées" : "souvenirs ouverts"}`}
           </p>
         </header>
 
+        {tree ? (
         <TreeCalendar
-          order={order}
-          byDay={byDay}
-          isOpened={isOpened}
-          breakingDay={breakingDay}
-          shakingDay={shaking}
-          onClickDay={onClickDay}
-          registerRef={(n, el) => {
-            refs.current[n] = el;
-          }}
-        />
+            order={order}
+            byDay={byDay}
+            isOpened={isOpened}
+            breakingDay={breakingDay}
+            shakingDay={shaking}
+            onClickDay={onClickDay}
+            registerRef={(n, el) => {
+              refs.current[n] = el;
+            }}
+          />
+        ) : (
+          <ScrapbookCalendar
+            order={fullOrder}
+            byDay={byDay}
+            isOpened={isOpened}
+            breakingDay={breakingDay}
+            shakingDay={shaking}
+            onClickDay={onClickDay}
+            registerRef={(n, el) => {
+              refs.current[n] = el;
+            }}
+          />
+        )}
 
-        <p className="mt-2 text-center text-sm text-white/60">
-          {available > 0 ? "✨ Touche une boule qui brille pour la casser" : cal.currentDay === 0 ? "Reviens le 1er décembre" : "Tout est ouvert pour aujourd'hui — à demain !"}
-          {" · "}la plus belle surprise est dans l&apos;étoile du 24 ⭐
+        <p className={`mt-2 text-center text-sm ${tree ? "text-white/60" : "text-[#3B2410]/70"}`}>
+          {available > 0 ? (tree ? "✨ Touche une boule qui brille pour la casser" : "✨ Touche un souvenir qui brille pour l'ouvrir") : cal.currentDay === 0 ? "Reviens le 1er décembre" : "Tout est ouvert pour aujourd'hui — à demain !"}
+          {" · "}{tree ? "la plus belle surprise est dans l&apos;étoile du 24 ⭐" : "le dernier, le 24, est doré ⭐"}
         </p>
       </div>
 
