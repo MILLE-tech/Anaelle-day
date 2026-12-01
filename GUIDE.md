@@ -22,7 +22,7 @@ Ouvrir **http://localhost:3000**. La base de données (`prisma/dev.db`) se crée
 ## 3. Créer et remplir un calendrier
 1. Page d'accueil → **Créer son calendrier** : 24 idées sont pré-remplies.
 2. Renseigner le prénom du destinataire, le vôtre, le fuseau horaire.
-3. Toucher une case pour la modifier : mot doux, photo, **vocal** (enregistrement dans le navigateur, max 60 s), **bon à gratter**, **musique** (lien Spotify/YouTube). Le bouton **Idée aléatoire** pioche dans ~95 idées.
+3. Toucher une case pour la modifier (jusqu'à **2 contenus par case** : bouton « + 2ᵉ contenu », par exemple un mot doux puis un bon à gratter) : mot doux, photo, **vocal** (enregistrement dans le navigateur, max 60 s), **bon à gratter**, **musique** (lien Spotify/YouTube). Le bouton **Idée aléatoire** pioche dans ~95 idées.
 4. **Prévisualiser** pour voir le calendrier comme le destinataire.
 5. **Publier et offrir** → page de partage : lien à copier, bouton WhatsApp, carte cadeau avec QR code à imprimer.
 6. 🔑 **Garder le lien d'édition** (bandeau en haut de l'éditeur) : sans compte, c'est la seule clé pour modifier le calendrier.

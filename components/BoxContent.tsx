@@ -89,3 +89,20 @@ export default function BoxContent({ box, onScratch }: { box: BoxLike; onScratch
     </div>
   );
 }
+
+/** Contenu complet d'une case : 1er contenu, et le 2e (s'il existe) à la suite. */
+export function BoxContents({ box, onScratch }: { box: BoxLike & { second?: BoxLike | null }; onScratch?: () => void }) {
+  return (
+    <div className="space-y-5">
+      <BoxContent box={box} onScratch={onScratch} />
+      {box.second && (
+        <>
+          <div className="flex items-center gap-3 text-gold-dark" aria-hidden>
+            <span className="h-px flex-1 bg-gold/60" />✦<span className="h-px flex-1 bg-gold/60" />
+          </div>
+          <BoxContent box={box.second} onScratch={onScratch} />
+        </>
+      )}
+    </div>
+  );
+}

@@ -14,13 +14,13 @@ export async function cleanupAbandonedDrafts() {
     const cutoff = new Date(Date.now() - DRAFT_TTL_DAYS * 86400_000);
     const old = await prisma.calendar.findMany({
       where: { status: "DRAFT", createdAt: { lt: cutoff } },
-      include: { days: { select: { mediaUrl: true } } },
+      include: { days: { select: { mediaUrl: true, mediaUrl2: true } } },
       take: 200,
     });
     for (const cal of old) {
       for (const d of cal.days) {
-        if (d.mediaUrl?.startsWith("/uploads/")) {
-          await unlink(path.join(UPLOAD_DIR, path.basename(d.mediaUrl))).catch(() => undefined);
+        for (const u of [d.mediaUrl, d.mediaUrl2]) {
+          if (u?.startsWith("/uploads/")) await unlink(path.join(UPLOAD_DIR, path.basename(u))).catch(() => undefined);
         }
       }
       await prisma.calendar.delete({ where: { id: cal.id } }).catch(() => undefined);

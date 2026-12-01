@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 import { parseSimulate, effectiveDay } from "@/lib/serialize";
+import { boxDTO } from "@/lib/box";
 
 export const dynamic = "force-dynamic";
 
@@ -39,14 +40,5 @@ export async function POST(req: Request, { params }: { params: { slug: string; d
       data: { isOpened: true, openedAt: new Date() },
     });
   }
-  return NextResponse.json({
-    dayNumber: box.dayNumber,
-    type: box.type,
-    title: box.title,
-    message: box.message,
-    mediaUrl: box.mediaUrl,
-    musicLink: box.musicLink,
-    isOpened: box.isOpened,
-    locked: false,
-  });
+  return NextResponse.json(boxDTO(box, false));
 }

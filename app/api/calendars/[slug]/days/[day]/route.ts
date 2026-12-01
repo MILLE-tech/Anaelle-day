@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 import { tokenFrom } from "@/lib/auth";
 import { BOX_TYPES } from "@/lib/types";
+import { boxDTO } from "@/lib/box";
 
 export const dynamic = "force-dynamic";
 
@@ -45,18 +46,25 @@ export async function PUT(req: Request, { params }: { params: { slug: string; da
   const link = safeLink(body.musicLink);
   if (link !== undefined) data.musicLink = link;
 
+  // Deuxième contenu : objet => mis à jour ; null => supprimé
+  if (body.second === null) {
+    Object.assign(data, { type2: null, title2: "", message2: "", mediaUrl2: null, musicLink2: null });
+  } else if (body.second && typeof body.second === "object") {
+    const sd = body.second as Record<string, unknown>;
+    if (typeof sd.type === "string" && (BOX_TYPES as string[]).includes(sd.type)) {
+      data.type2 = sd.type;
+      data.title2 = clean(sd.title, 120) ?? "";
+      data.message2 = clean(sd.message, 1500) ?? "";
+      const m2 = safeMedia(sd.mediaUrl);
+      data.mediaUrl2 = m2 === undefined ? null : m2;
+      const l2 = safeLink(sd.musicLink);
+      data.musicLink2 = l2 === undefined ? null : l2;
+    }
+  }
+
   const box = await prisma.dayBox.update({
     where: { calendarId_dayNumber: { calendarId: cal.id, dayNumber } },
     data,
   });
-  return NextResponse.json({
-    dayNumber: box.dayNumber,
-    type: box.type,
-    title: box.title,
-    message: box.message,
-    mediaUrl: box.mediaUrl,
-    musicLink: box.musicLink,
-    isOpened: box.isOpened,
-    locked: false,
-  });
+  return NextResponse.json(boxDTO(box, false));
 }

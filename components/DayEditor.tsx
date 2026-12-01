@@ -1,10 +1,10 @@
 "use client";
 import { useState } from "react";
 import { motion } from "framer-motion";
-import { ChevronLeft, ChevronRight, ImagePlus, Shuffle, Trash2, X } from "lucide-react";
+import { ChevronLeft, ChevronRight, ImagePlus, Plus, Shuffle, Trash2, X } from "lucide-react";
 import { api } from "@/lib/client";
 import { randomIdea } from "@/lib/ideas";
-import { BOX_TYPES, TYPE_LABELS, type BoxType, type DayBoxDTO } from "@/lib/types";
+import { BOX_TYPES, TYPE_LABELS, type BoxItem, type BoxType, type DayBoxDTO } from "@/lib/types";
 import { TypeIcon } from "./TypeIcon";
 import VoiceRecorder from "./VoiceRecorder";
 import ScratchCard from "./ScratchCard";
@@ -45,6 +45,37 @@ const placeholders: Record<BoxType, { title: string; message: string }> = {
   MUSIC: { title: "Titre — Artiste", message: "Pourquoi cette chanson ? (facultatif)" },
 };
 
+interface Slot {
+  type: BoxType;
+  title: string;
+  message: string;
+  photoUrl: string | null;
+  voiceUrl: string | null;
+  musicLink: string;
+}
+
+const toSlot = (i: BoxItem): Slot => ({
+  type: i.type,
+  title: i.title ?? "",
+  message: i.message ?? "",
+  photoUrl: i.type === "PHOTO" ? i.mediaUrl : null,
+  voiceUrl: i.type === "VOICE" ? i.mediaUrl : null,
+  musicLink: i.musicLink ?? "",
+});
+
+const emptySlot = (): Slot => ({ type: "NOTE", title: "", message: "", photoUrl: null, voiceUrl: null, musicLink: "" });
+
+function slotPayload(s: Slot) {
+  const media = s.type === "PHOTO" ? s.photoUrl : s.type === "VOICE" ? s.voiceUrl : null;
+  return {
+    type: s.type,
+    title: s.title,
+    message: s.message,
+    mediaUrl: media && media.startsWith("blob:") ? null : media,
+    musicLink: s.type === "MUSIC" ? s.musicLink : null,
+  };
+}
+
 interface Props {
   slug: string;
   token: string;
@@ -55,37 +86,37 @@ interface Props {
 }
 
 export default function DayEditor({ slug, token, box, onClose, onSaved, onNavigate }: Props) {
-  const [type, setType] = useState<BoxType>(box.type);
-  const [title, setTitle] = useState(box.title ?? "");
-  const [message, setMessage] = useState(box.message ?? "");
-  const [photoUrl, setPhotoUrl] = useState<string | null>(box.type === "PHOTO" ? box.mediaUrl : null);
-  const [voiceUrl, setVoiceUrl] = useState<string | null>(box.type === "VOICE" ? box.mediaUrl : null);
-  const [musicLink, setMusicLink] = useState(box.musicLink ?? "");
+  const [slots, setSlots] = useState<[Slot, Slot | null]>([toSlot(box), box.second ? toSlot(box.second) : null]);
+  const [active, setActive] = useState<0 | 1>(0);
   const [busy, setBusy] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [lastIdea, setLastIdea] = useState<string>();
   const [scratchKey, setScratchKey] = useState(0);
 
+  const slot = (active === 1 && slots[1]) || slots[0];
+  const update = (patch: Partial<Slot>) =>
+    setSlots((prev) => (active === 1 && prev[1] ? [prev[0], { ...prev[1], ...patch }] : [{ ...prev[0], ...patch }, prev[1]]));
+
+  const { type, title, message, photoUrl, voiceUrl, musicLink } = slot;
+
   const pickIdea = () => {
-    // On pioche dans le type de l'onglet courant (toutes catégories pour le mot doux/question)
     const idea = randomIdea(type, lastIdea);
     setLastIdea(`${idea.title}|${idea.message}`);
-    setTitle(idea.title);
-    setMessage(idea.message);
+    update({ title: idea.title, message: idea.message });
     setScratchKey((k) => k + 1);
   };
 
   const onPhoto = async (file?: File) => {
     if (!file) return;
     setError(null);
-    setPhotoUrl(URL.createObjectURL(file)); // aperçu immédiat
+    update({ photoUrl: URL.createObjectURL(file) }); // aperçu immédiat
     setBusy(true);
     try {
       const small = await compressImage(file);
-      setPhotoUrl(await upload(slug, token, small, small.name));
+      update({ photoUrl: await upload(slug, token, small, small.name) });
     } catch (e) {
-      setPhotoUrl(null);
+      update({ photoUrl: null });
       setError((e as Error).message);
     } finally {
       setBusy(false);
@@ -96,18 +127,11 @@ export default function DayEditor({ slug, token, box, onClose, onSaved, onNaviga
     if (box.isOpened) return next ? onNavigate(next) : onClose();
     setSaving(true);
     setError(null);
-    const mediaUrl = type === "PHOTO" ? photoUrl : type === "VOICE" ? voiceUrl : null;
     try {
       const saved = await api<DayBoxDTO>(`/api/calendars/${slug}/days/${box.dayNumber}`, {
         method: "PUT",
         token,
-        body: JSON.stringify({
-          type,
-          title,
-          message,
-          mediaUrl: mediaUrl && mediaUrl.startsWith("blob:") ? null : mediaUrl,
-          musicLink: type === "MUSIC" ? musicLink : null,
-        }),
+        body: JSON.stringify({ ...slotPayload(slots[0]), second: slots[1] ? slotPayload(slots[1]) : null }),
       });
       onSaved(saved);
       if (next) onNavigate(next);
@@ -155,87 +179,129 @@ export default function DayEditor({ slug, token, box, onClose, onSaved, onNaviga
             <p className="rounded-xl bg-gold-soft p-3 text-sm">🔒 Cette case a déjà été ouverte par le destinataire : elle ne peut plus être modifiée.</p>
           )}
           <fieldset disabled={box.isOpened} className="space-y-4 border-0 p-0">
-          <div className="grid grid-cols-5 gap-1.5 rounded-2xl bg-line/60 p-1">
-            {BOX_TYPES.map((t) => (
-              <button
-                key={t}
-                onClick={() => setType(t)}
-                className={`relative flex flex-col items-center gap-1 rounded-xl px-1 py-2 text-[11px] font-semibold transition ${
-                  type === t ? "bg-white text-terracotta shadow-soft" : "text-ink/60"
-                }`}
-              >
-                <TypeIcon type={t} size={18} />
-                {TYPE_LABELS[t]}
-              </button>
-            ))}
-          </div>
-
-          <button onClick={pickIdea} className="btn btn-ghost w-full border-dashed text-fir">
-            <Shuffle size={16} /> Idée aléatoire
-          </button>
-
-          <label className="block text-xs font-semibold text-ink/60">
-            {type === "SCRATCH" ? "Nom du bon" : "Titre / question"}
-            <input className="input mt-1 text-base font-normal text-ink" value={title} maxLength={120} placeholder={ph.title} onChange={(e) => setTitle(e.target.value)} />
-          </label>
-
-          {type === "PHOTO" && (
-            <div>
-              {photoUrl ? (
-                <div className="relative">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={photoUrl} alt="Aperçu" className="max-h-64 w-full rounded-2xl border border-line object-cover" />
-                  <button onClick={() => setPhotoUrl(null)} className="absolute right-2 top-2 rounded-full bg-white p-2 shadow-soft" aria-label="Retirer la photo">
-                    <Trash2 size={16} />
-                  </button>
-                  {busy && <div className="absolute inset-0 flex items-center justify-center rounded-2xl bg-white/60 text-sm font-medium">Envoi…</div>}
-                </div>
+            {/* Contenu 1 / Contenu 2 */}
+            <div className="flex items-center gap-2">
+              <div className="flex flex-1 gap-1.5 rounded-2xl bg-line/60 p-1">
+                {[0, 1].map((i) => {
+                  const exists = i === 0 || slots[1] !== null;
+                  if (!exists) return null;
+                  return (
+                    <button
+                      key={i}
+                      onClick={() => setActive(i as 0 | 1)}
+                      className={`flex-1 rounded-xl px-2 py-2 text-xs font-semibold transition ${active === i ? "bg-white text-terracotta shadow-soft" : "text-ink/60"}`}
+                    >
+                      Contenu {i + 1}
+                    </button>
+                  );
+                })}
+              </div>
+              {slots[1] === null ? (
+                <button
+                  onClick={() => {
+                    setSlots([slots[0], emptySlot()]);
+                    setActive(1);
+                  }}
+                  className="btn btn-ghost !px-3 !py-2 !text-xs"
+                >
+                  <Plus size={14} /> 2ᵉ contenu
+                </button>
               ) : (
-                <label className="flex cursor-pointer flex-col items-center gap-2 rounded-2xl border-2 border-dashed border-gold bg-gold-soft/50 px-4 py-8 text-center text-sm text-ink/70">
-                  <ImagePlus className="text-gold-dark" />
-                  Choisir une photo (JPG, PNG, WebP — 8 Mo max)
-                  <input type="file" accept="image/jpeg,image/png,image/webp,image/gif" className="hidden" onChange={(e) => onPhoto(e.target.files?.[0])} />
-                </label>
+                active === 1 && (
+                  <button
+                    onClick={() => {
+                      setSlots([slots[0], null]);
+                      setActive(0);
+                    }}
+                    className="btn btn-ghost !px-3 !py-2 !text-xs text-terracotta"
+                  >
+                    <Trash2 size={14} /> Retirer
+                  </button>
+                )
               )}
             </div>
-          )}
 
-          {type === "VOICE" && (
-            <VoiceRecorder
-              currentUrl={voiceUrl}
-              onRemove={() => setVoiceUrl(null)}
-              onUpload={async (blob) => {
-                const ext = blob.type.includes("mp4") ? "m4a" : blob.type.includes("ogg") ? "ogg" : "webm";
-                setVoiceUrl(await upload(slug, token, blob, `vocal.${ext}`));
-              }}
-            />
-          )}
-
-          {type === "MUSIC" && (
-            <label className="block text-xs font-semibold text-ink/60">
-              Lien Spotify / YouTube (ou titre de la chanson)
-              <input className="input mt-1 text-base font-normal text-ink" value={musicLink} maxLength={300} placeholder="https://open.spotify.com/track/…" onChange={(e) => setMusicLink(e.target.value)} />
-            </label>
-          )}
-
-          <label className="block text-xs font-semibold text-ink/60">
-            {type === "SCRATCH" ? "Texte caché sous la pellicule dorée" : type === "NOTE" ? "Ton mot doux" : "Message"}
-            <textarea
-              className="input mt-1 min-h-[110px] text-base font-normal text-ink"
-              value={message}
-              maxLength={1500}
-              placeholder={ph.message}
-              onChange={(e) => setMessage(e.target.value)}
-            />
-          </label>
-
-          {type === "SCRATCH" && (
-            <div>
-              <p className="mb-1 text-xs font-semibold text-ink/60">Aperçu (gratte pour tester)</p>
-              <ScratchCard key={scratchKey + message} height={130} title={title} text={message || "Ton cadeau caché…"} />
+            <div className="grid grid-cols-5 gap-1.5 rounded-2xl bg-line/60 p-1">
+              {BOX_TYPES.map((t) => (
+                <button
+                  key={t}
+                  onClick={() => update({ type: t })}
+                  className={`relative flex flex-col items-center gap-1 rounded-xl px-1 py-2 text-[11px] font-semibold transition ${
+                    type === t ? "bg-white text-terracotta shadow-soft" : "text-ink/60"
+                  }`}
+                >
+                  <TypeIcon type={t} size={18} />
+                  {TYPE_LABELS[t]}
+                </button>
+              ))}
             </div>
-          )}
 
+            <button onClick={pickIdea} className="btn btn-ghost w-full border-dashed text-fir">
+              <Shuffle size={16} /> Idée aléatoire
+            </button>
+
+            <label className="block text-xs font-semibold text-ink/60">
+              {type === "SCRATCH" ? "Nom du bon" : "Titre / question"}
+              <input className="input mt-1 text-base font-normal text-ink" value={title} maxLength={120} placeholder={ph.title} onChange={(e) => update({ title: e.target.value })} />
+            </label>
+
+            {type === "PHOTO" && (
+              <div>
+                {photoUrl ? (
+                  <div className="relative">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={photoUrl} alt="Aperçu" className="max-h-64 w-full rounded-2xl border border-line object-cover" />
+                    <button onClick={() => update({ photoUrl: null })} className="absolute right-2 top-2 rounded-full bg-white p-2 shadow-soft" aria-label="Retirer la photo">
+                      <Trash2 size={16} />
+                    </button>
+                    {busy && <div className="absolute inset-0 flex items-center justify-center rounded-2xl bg-white/60 text-sm font-medium">Envoi…</div>}
+                  </div>
+                ) : (
+                  <label className="flex cursor-pointer flex-col items-center gap-2 rounded-2xl border-2 border-dashed border-gold bg-gold-soft/50 px-4 py-8 text-center text-sm text-ink/70">
+                    <ImagePlus className="text-gold-dark" />
+                    Choisir une photo (JPG, PNG, WebP — 8 Mo max)
+                    <input type="file" accept="image/jpeg,image/png,image/webp,image/gif" className="hidden" onChange={(e) => onPhoto(e.target.files?.[0])} />
+                  </label>
+                )}
+              </div>
+            )}
+
+            {type === "VOICE" && (
+              <VoiceRecorder
+                key={active}
+                currentUrl={voiceUrl}
+                onRemove={() => update({ voiceUrl: null })}
+                onUpload={async (blob) => {
+                  const ext = blob.type.includes("mp4") ? "m4a" : blob.type.includes("ogg") ? "ogg" : "webm";
+                  update({ voiceUrl: await upload(slug, token, blob, `vocal.${ext}`) });
+                }}
+              />
+            )}
+
+            {type === "MUSIC" && (
+              <label className="block text-xs font-semibold text-ink/60">
+                Lien Spotify / YouTube (ou titre de la chanson)
+                <input className="input mt-1 text-base font-normal text-ink" value={musicLink} maxLength={300} placeholder="https://open.spotify.com/track/…" onChange={(e) => update({ musicLink: e.target.value })} />
+              </label>
+            )}
+
+            <label className="block text-xs font-semibold text-ink/60">
+              {type === "SCRATCH" ? "Texte caché sous la pellicule dorée" : type === "NOTE" ? "Ton mot doux" : "Message"}
+              <textarea
+                className="input mt-1 min-h-[110px] text-base font-normal text-ink"
+                value={message}
+                maxLength={1500}
+                placeholder={ph.message}
+                onChange={(e) => update({ message: e.target.value })}
+              />
+            </label>
+
+            {type === "SCRATCH" && (
+              <div>
+                <p className="mb-1 text-xs font-semibold text-ink/60">Aperçu (gratte pour tester)</p>
+                <ScratchCard key={scratchKey + message} height={130} title={title} text={message || "Ton cadeau caché…"} />
+              </div>
+            )}
           </fieldset>
           {error && <p className="text-sm text-terracotta">{error}</p>}
         </div>

@@ -1,6 +1,7 @@
 import type { Calendar, DayBox } from "@prisma/client";
-import type { CalendarDTO, BoxType, Plan, DayBoxDTO } from "./types";
+import type { CalendarDTO, Plan, DayBoxDTO } from "./types";
 import { currentAdventDay, simulationAllowed } from "./dates";
+import { boxDTO } from "./box";
 
 export interface ViewOpts {
   /** token d'édition valide fourni */
@@ -28,31 +29,7 @@ export function serializeCalendar(cal: Calendar & { days: DayBox[] }, opts: View
 
   const days: DayBoxDTO[] = [...cal.days]
     .sort((a, b) => a.dayNumber - b.dayNumber)
-    .map((d) => {
-      const locked = !editorMode && d.dayNumber > currentDay;
-      if (locked) {
-        return {
-          dayNumber: d.dayNumber,
-          type: d.type as BoxType,
-          title: null,
-          message: null,
-          mediaUrl: null,
-          musicLink: null,
-          isOpened: false,
-          locked: true,
-        };
-      }
-      return {
-        dayNumber: d.dayNumber,
-        type: d.type as BoxType,
-        title: d.title,
-        message: d.message,
-        mediaUrl: d.mediaUrl,
-        musicLink: d.musicLink,
-        isOpened: d.isOpened,
-        locked: false,
-      };
-    });
+    .map((d) => boxDTO(d, !editorMode && d.dayNumber > currentDay));
 
   return {
     slug: cal.slug,

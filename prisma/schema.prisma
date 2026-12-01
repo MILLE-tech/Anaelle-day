@@ -31,6 +31,12 @@ model DayBox {
   message    String    @default("")
   mediaUrl   String?
   musicLink  String?
+  // Deuxième contenu optionnel dans la même case (null = aucun)
+  type2      String?
+  title2     String    @default("")
+  message2   String    @default("")
+  mediaUrl2  String?
+  musicLink2 String?
   isOpened   Boolean   @default(false)
   openedAt   DateTime?
 

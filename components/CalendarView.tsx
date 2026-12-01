@@ -6,7 +6,7 @@ import confetti from "canvas-confetti";
 import { FlaskConical, X, Eye, ArrowLeft, Palette } from "lucide-react";
 import { api, getToken, setToken } from "@/lib/client";
 import type { CalendarDTO, DayBoxDTO } from "@/lib/types";
-import BoxContent from "./BoxContent";
+import { BoxContents } from "./BoxContent";
 import Toast from "./Toast";
 import { useToast } from "./useToast";
 import ClassicCalendar from "./ClassicCalendar";
@@ -274,7 +274,7 @@ export default function CalendarView({ slug, preview, tokenParam }: { slug: stri
               <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-terracotta font-display text-3xl font-semibold text-white shadow-soft">
                 {viewing.dayNumber}
               </div>
-              <BoxContent box={viewing} />
+              <BoxContents box={viewing} />
               <button onClick={() => setViewing(null)} className="btn btn-fir mt-6 w-full">
                 Merci ❤️
               </button>

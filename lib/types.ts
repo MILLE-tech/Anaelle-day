@@ -11,6 +11,14 @@ export const TYPE_LABELS: Record<BoxType, string> = {
   MUSIC: "Musique",
 };
 
+export interface BoxItem {
+  type: BoxType;
+  title: string | null;
+  message: string | null;
+  mediaUrl: string | null;
+  musicLink: string | null;
+}
+
 export interface DayBoxDTO {
   dayNumber: number;
   type: BoxType;
@@ -18,6 +26,8 @@ export interface DayBoxDTO {
   message: string | null;
   mediaUrl: string | null;
   musicLink: string | null;
+  /** deuxième contenu de la même case (optionnel) */
+  second: BoxItem | null;
   isOpened: boolean;
   locked: boolean;
 }

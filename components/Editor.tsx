@@ -12,7 +12,7 @@ import PublishSheet from "./PublishSheet";
 import Toast from "./Toast";
 import { useToast } from "./useToast";
 
-export function isFilled(d: DayBoxDTO): boolean {
+function itemFilled(d: { type: string; title: string | null; message: string | null; mediaUrl: string | null; musicLink: string | null }): boolean {
   switch (d.type) {
     case "PHOTO":
     case "VOICE":
@@ -22,6 +22,10 @@ export function isFilled(d: DayBoxDTO): boolean {
     default:
       return !!d.message?.trim();
   }
+}
+
+export function isFilled(d: DayBoxDTO): boolean {
+  return itemFilled(d) && (!d.second || itemFilled(d.second));
 }
 
 export default function Editor({ slug, tokenParam }: { slug: string; tokenParam: string | null }) {
@@ -177,6 +181,7 @@ export default function Editor({ slug, tokenParam }: { slug: string; tokenParam:
             >
               <span className="font-display text-xl font-semibold leading-none text-ink">{d.dayNumber}</span>
               <TypeIcon type={d.type} size={16} className={ok ? "mt-1.5 text-fir" : "mt-1.5 text-terracotta"} />
+              {d.second && <span className="absolute left-1.5 top-1.5 rounded-full bg-gold px-1 text-[9px] font-bold text-ink">×2</span>}
               {d.isOpened && <span className="absolute bottom-1 text-[9px] font-semibold text-ink/40">ouverte</span>}
               {ok && <span className="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-fir" />}
             </motion.button>

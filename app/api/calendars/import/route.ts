@@ -22,29 +22,43 @@ export async function POST(req: Request) {
   await mkdir(UPLOAD_DIR, { recursive: true });
   const s = (v: unknown, max: number) => (typeof v === "string" ? v.slice(0, max) : "");
 
+  const saveMedia = async (m: { mime?: unknown; data?: unknown } | null | undefined): Promise<string | null> => {
+    if (!m || typeof m.data !== "string") return null;
+    const mime = String(m.mime).toLowerCase();
+    const ext = IMAGE_TYPES[mime] ?? AUDIO_TYPES[mime];
+    if (!ext) throw new Error("415");
+    const buf = Buffer.from(m.data, "base64");
+    if (buf.length > 10 * 1024 * 1024) throw new Error("413");
+    const name = `${Date.now().toString(36)}-${randomCode(8)}.${ext}`;
+    await writeFile(path.join(UPLOAD_DIR, name), buf);
+    return `/uploads/${name}`;
+  };
+  const okType = (t: unknown) => ((BOX_TYPES as string[]).includes(t as string) ? (t as string) : "NOTE");
+
   const daysData = [];
-  for (const d of body.days) {
-    const n = Number(d.dayNumber);
-    if (!Number.isInteger(n) || n < 1 || n > 24) return NextResponse.json({ error: "Jour invalide" }, { status: 400 });
-    let mediaUrl: string | null = null;
-    if (d.media && typeof d.media.data === "string") {
-      const mime = String(d.media.mime).toLowerCase();
-      const ext = IMAGE_TYPES[mime] ?? AUDIO_TYPES[mime];
-      if (!ext) return NextResponse.json({ error: "Format de média non supporté" }, { status: 415 });
-      const buf = Buffer.from(d.media.data, "base64");
-      if (buf.length > 10 * 1024 * 1024) return NextResponse.json({ error: "Média trop lourd" }, { status: 413 });
-      const name = `${Date.now().toString(36)}-${randomCode(8)}.${ext}`;
-      await writeFile(path.join(UPLOAD_DIR, name), buf);
-      mediaUrl = `/uploads/${name}`;
+  try {
+    for (const d of body.days) {
+      const n = Number(d.dayNumber);
+      if (!Number.isInteger(n) || n < 1 || n > 24) return NextResponse.json({ error: "Jour invalide" }, { status: 400 });
+      const mediaUrl = await saveMedia(d.media);
+      const sec = d.second && typeof d.second === "object" ? d.second : null;
+      daysData.push({
+        dayNumber: n,
+        type: okType(d.type),
+        title: s(d.title, 120),
+        message: s(d.message, 1500),
+        musicLink: d.musicLink ? s(d.musicLink, 300) : null,
+        mediaUrl,
+        type2: sec ? okType(sec.type) : null,
+        title2: sec ? s(sec.title, 120) : "",
+        message2: sec ? s(sec.message, 1500) : "",
+        musicLink2: sec && sec.musicLink ? s(sec.musicLink, 300) : null,
+        mediaUrl2: sec ? await saveMedia(sec.media) : null,
+      });
     }
-    daysData.push({
-      dayNumber: n,
-      type: (BOX_TYPES as string[]).includes(d.type) ? d.type : "NOTE",
-      title: s(d.title, 120),
-      message: s(d.message, 1500),
-      musicLink: d.musicLink ? s(d.musicLink, 300) : null,
-      mediaUrl,
-    });
+  } catch (e) {
+    const code = (e as Error).message;
+    return NextResponse.json({ error: code === "413" ? "Média trop lourd" : "Format de média non supporté" }, { status: code === "413" ? 413 : 415 });
   }
 
   const c = body.calendar;
