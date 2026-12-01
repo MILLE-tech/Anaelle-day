@@ -49,7 +49,7 @@ export default function ClassicCalendar({ order, byDay, isOpened, breakingDay, s
             </div>
             <motion.div
               className={`absolute inset-0 flex origin-left items-center justify-center rounded-2xl shadow-soft ${skin} ${box.locked ? "opacity-90 saturate-[.7]" : ""}`}
-              animate={{ rotateY: doorOpen ? -112 : 0 }}
+              animate={{ rotateY: doorOpen ? -42 : 0 }}
               transition={{ type: "spring", stiffness: 120, damping: 16 }}
               style={{
                 backfaceVisibility: "hidden",
