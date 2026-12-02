@@ -41,6 +41,9 @@ export interface CalendarDTO {
   status: "DRAFT" | "PUBLISHED";
   publishedAt: string | null;
   currentDay: number; // 0 = avant décembre, 1..24
+  /** prochain déblocage (ISO) et numéro de la case ; null si simulation / tout débloqué */
+  nextUnlockAt: string | null;
+  nextUnlockDay: number | null;
   preview: boolean;
   simulated: boolean;
   editable: boolean;

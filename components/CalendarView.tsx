@@ -10,6 +10,7 @@ import { BoxContents } from "./BoxContent";
 import Toast from "./Toast";
 import { useToast } from "./useToast";
 import ClassicCalendar from "./ClassicCalendar";
+import Countdown from "./Countdown";
 import ScrapbookCalendar from "./ScrapbookCalendar";
 
 
@@ -197,6 +198,9 @@ export default function CalendarView({ slug, preview, tokenParam }: { slug: stri
           <p className={`mt-3 inline-block rounded-full border px-4 py-1.5 text-sm ${classic ? "border-line bg-white text-ink/70" : "border-[#3B2410]/20 bg-white/55 text-[#3B2410]/85"}`}>
             {cal.currentDay === 0 ? "Les cases s'ouvrent à partir du 1er décembre" : `${openedCount} / ${Math.min(cal.currentDay, 24)} cases ouvertes`}
           </p>
+          {cal.nextUnlockAt && cal.nextUnlockDay && (
+            <Countdown at={cal.nextUnlockAt} day={cal.nextUnlockDay} onDone={load} className={classic ? "text-fir" : "text-[#3B2410]"} />
+          )}
         </header>
 
         {classic ? (

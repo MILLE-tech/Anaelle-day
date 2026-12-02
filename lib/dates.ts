@@ -25,3 +25,48 @@ export function currentAdventDay(timezone: string, createdAt: Date, now: Date = 
 export function simulationAllowed(): boolean {
   return process.env.ALLOW_DATE_SIMULATION !== "false";
 }
+
+function tzOffsetMs(at: Date, timezone: string): number {
+  const p = Object.fromEntries(
+    new Intl.DateTimeFormat("en-CA", {
+      timeZone: timezone,
+      hourCycle: "h23",
+      year: "numeric",
+      month: "numeric",
+      day: "numeric",
+      hour: "numeric",
+      minute: "numeric",
+      second: "numeric",
+    })
+      .formatToParts(at)
+      .map((x) => [x.type, x.value])
+  );
+  const asUtc = Date.UTC(Number(p.year), Number(p.month) - 1, Number(p.day), Number(p.hour), Number(p.minute), Number(p.second));
+  return asUtc - at.getTime();
+}
+
+/** Instant UTC correspondant à minuit (heure locale du fuseau) du jour y-m-d. */
+function localMidnight(y: number, m: number, d: number, timezone: string): Date {
+  const guess = Date.UTC(y, m - 1, d, 0, 0, 0);
+  let t = guess - tzOffsetMs(new Date(guess), timezone);
+  t = guess - tzOffsetMs(new Date(t), timezone); // second passage : heure d'été
+  return new Date(t);
+}
+
+/** Prochain déblocage (minuit local) et numéro de la case concernée, ou null si tout est débloqué. */
+export function nextUnlock(timezone: string, createdAt: Date, now: Date = new Date()): { at: Date; day: number } | null {
+  const current = currentAdventDay(timezone, createdAt, now);
+  if (current >= 24) return null;
+  const parts = Object.fromEntries(
+    new Intl.DateTimeFormat("en-CA", { timeZone: timezone, year: "numeric", month: "numeric", day: "numeric" })
+      .formatToParts(now)
+      .map((p) => [p.type, p.value])
+  );
+  const y = Number(parts.year);
+  const m = Number(parts.month);
+  const d = Number(parts.day);
+  if (current === 0) return { at: localMidnight(y, 12, 1, timezone), day: 1 };
+  // lendemain à minuit (Date.UTC gère le débordement de mois)
+  const next = new Date(Date.UTC(y, m - 1, d + 1));
+  return { at: localMidnight(next.getUTCFullYear(), next.getUTCMonth() + 1, next.getUTCDate(), timezone), day: current + 1 };
+}

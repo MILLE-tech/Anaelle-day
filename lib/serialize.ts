@@ -1,6 +1,6 @@
 import type { Calendar, DayBox } from "@prisma/client";
 import type { CalendarDTO, Plan, DayBoxDTO } from "./types";
-import { currentAdventDay, simulationAllowed } from "./dates";
+import { currentAdventDay, nextUnlock, simulationAllowed } from "./dates";
 import { boxDTO } from "./box";
 
 export interface ViewOpts {
@@ -31,6 +31,8 @@ export function serializeCalendar(cal: Calendar & { days: DayBox[] }, opts: View
     .sort((a, b) => a.dayNumber - b.dayNumber)
     .map((d) => boxDTO(d, !editorMode && d.dayNumber > currentDay));
 
+  const next = simulated || (opts.preview && opts.isOwner) || editorMode ? null : nextUnlock(cal.timezone, cal.createdAt);
+
   return {
     slug: cal.slug,
     recipientName: cal.recipientName,
@@ -40,6 +42,8 @@ export function serializeCalendar(cal: Calendar & { days: DayBox[] }, opts: View
     status: cal.status as "DRAFT" | "PUBLISHED",
     publishedAt: cal.publishedAt ? cal.publishedAt.toISOString() : null,
     currentDay,
+    nextUnlockAt: next ? next.at.toISOString() : null,
+    nextUnlockDay: next ? next.day : null,
     preview: opts.preview && opts.isOwner,
     simulated,
     editable: editorMode,
