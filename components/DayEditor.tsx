@@ -124,7 +124,6 @@ export default function DayEditor({ slug, token, box, onClose, onSaved, onNaviga
   };
 
   const save = async (next?: number) => {
-    if (box.isOpened) return next ? onNavigate(next) : onClose();
     setSaving(true);
     setError(null);
     try {
@@ -176,9 +175,9 @@ export default function DayEditor({ slug, token, box, onClose, onSaved, onNaviga
 
         <div className="space-y-4 overflow-y-auto px-5 py-4">
           {box.isOpened && (
-            <p className="rounded-xl bg-gold-soft p-3 text-sm">🔒 Cette case a déjà été ouverte par le destinataire : elle ne peut plus être modifiée.</p>
+            <p className="rounded-xl bg-gold-soft p-3 text-sm">✨ Cette case a déjà été ouverte. Si tu la modifies, elle se « rallumera » et le destinataire pourra la rouvrir pour voir le nouveau contenu.</p>
           )}
-          <fieldset disabled={box.isOpened} className="space-y-4 border-0 p-0">
+          <fieldset className="space-y-4 border-0 p-0">
             {/* Contenu 1 / Contenu 2 */}
             <div className="flex items-center gap-2">
               <div className="flex flex-1 gap-1.5 rounded-2xl bg-line/60 p-1">
@@ -308,7 +307,7 @@ export default function DayEditor({ slug, token, box, onClose, onSaved, onNaviga
 
         <footer className="border-t border-line px-5 py-3">
           <button onClick={() => save()} disabled={saving || busy} className="btn btn-primary w-full">
-            {box.isOpened ? "Fermer" : saving ? "Enregistrement…" : "Enregistrer la case"}
+            {saving ? "Enregistrement…" : "Enregistrer la case"}
           </button>
         </footer>
       </motion.div>

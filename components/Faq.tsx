@@ -6,7 +6,7 @@ const ITEMS = [
   ["Faut-il créer un compte ?", "Non. Tu reçois un lien d'édition secret, conservé dans ton navigateur. Garde-le pour modifier ton calendrier plus tard, depuis n'importe quel appareil."],
   ["Mon destinataire peut-il tout ouvrir d'un coup ?", "Non. Le contenu des cases futures n'est jamais envoyé à son téléphone : même en inspectant le réseau, impossible de tricher. Chaque case s'ouvre le bon jour de décembre, dans son fuseau horaire."],
   ["Quels types de cases puis-je créer ?", "Des mots doux, des photos, des notes vocales (60 secondes), des bons à gratter à gratter au doigt, et des chansons dédicacées Spotify ou YouTube."],
-  ["Puis-je modifier le calendrier après publication ?", "Oui, tant que la case n'a pas été ouverte, tu peux changer son contenu avec ton lien d'édition."],
+  ["Puis-je modifier le calendrier après publication ?", "Oui, à tout moment avec ton lien d'édition. Si tu modifies une case déjà ouverte, elle se rallume pour que le destinataire la rouvre."],
   ["Comment l'offrir ?", "Envoie le lien par WhatsApp, SMS ou mail. Imprime une jolie carte cadeau avec un QR code à glisser sous le sapin."],
   ["Est-ce vraiment gratuit ?", "Oui : création, publication, musiques et carte QR code imprimable sont gratuits, sans compte."],
 ];

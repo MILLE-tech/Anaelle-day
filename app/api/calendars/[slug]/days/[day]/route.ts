@@ -31,11 +31,13 @@ export async function PUT(req: Request, { params }: { params: { slug: string; da
     return NextResponse.json({ error: "Non autorisé" }, { status: 401 });
   }
   const existing = await prisma.dayBox.findUnique({ where: { calendarId_dayNumber: { calendarId: cal.id, dayNumber } } });
-  if (existing?.isOpened) {
-    return NextResponse.json({ error: "Cette case a déjà été ouverte : elle ne peut plus être modifiée." }, { status: 409 });
-  }
   const body = await req.json().catch(() => ({}));
   const data: Record<string, unknown> = {};
+  // Case déjà ouverte puis modifiée : elle se « rallume » pour que le destinataire la rouvre.
+  if (existing?.isOpened) {
+    data.isOpened = false;
+    data.openedAt = null;
+  }
   if (typeof body.type === "string" && (BOX_TYPES as string[]).includes(body.type)) data.type = body.type;
   const title = clean(body.title, 120);
   const message = clean(body.message, 1500);
