@@ -70,3 +70,27 @@ export function nextUnlock(timezone: string, createdAt: Date, now: Date = new Da
   const next = new Date(Date.UTC(y, m - 1, d + 1));
   return { at: localMidnight(next.getUTCFullYear(), next.getUTCMonth() + 1, next.getUTCDate(), timezone), day: current + 1 };
 }
+
+/** Instant UTC d'une date/heure locale (dans le fuseau donné). */
+export function zonedTime(y: number, m: number, d: number, h: number, min: number, timezone: string): Date {
+  const guess = Date.UTC(y, m - 1, d, h, min, 0);
+  let t = guess - tzOffsetMs(new Date(guess), timezone);
+  t = guess - tzOffsetMs(new Date(t), timezone);
+  return new Date(t);
+}
+
+/** Ouverture par défaut de la case bonus : 26 décembre à 14h30 (heure locale). */
+export function defaultBonusAt(timezone: string, year: number): Date {
+  return zonedTime(year, 12, 26, 14, 30, timezone);
+}
+
+/** Jours restant avant Noël (25 déc.) : 24 → "J-24"… 0 le jour même, null hors décembre / après Noël. */
+export function daysToChristmas(timezone: string, now: Date = new Date()): number | null {
+  const p = Object.fromEntries(
+    new Intl.DateTimeFormat("en-CA", { timeZone: timezone, year: "numeric", month: "numeric", day: "numeric" })
+      .formatToParts(now)
+      .map((x) => [x.type, x.value])
+  );
+  if (Number(p.month) !== 12 || Number(p.day) > 25) return null;
+  return 25 - Number(p.day);
+}

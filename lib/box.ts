@@ -14,6 +14,9 @@ export function boxDTO(d: DayBox, locked: boolean): DayBoxDTO {
       second: null,
       isOpened: false,
       locked: true,
+      hint: d.hint,
+      reply: null,
+      repliedAt: null,
     };
   }
   return {
@@ -28,5 +31,8 @@ export function boxDTO(d: DayBox, locked: boolean): DayBoxDTO {
       : null,
     isOpened: d.isOpened,
     locked: false,
+    hint: d.hint,
+    reply: d.reply || null,
+    repliedAt: d.repliedAt ? d.repliedAt.toISOString() : null,
   };
 }

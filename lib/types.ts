@@ -30,6 +30,23 @@ export interface DayBoxDTO {
   second: BoxItem | null;
   isOpened: boolean;
   locked: boolean;
+  /** indice visible même avant l'ouverture */
+  hint: string;
+  /** réponse du destinataire (null tant que la case est verrouillée) */
+  reply: string | null;
+  repliedAt: string | null;
+}
+
+export type Design = "classic" | "noel" | "scrap";
+
+/** Case bonus : le contenu n'est fourni que lorsqu'elle est débloquée (ou pour le créateur en édition). */
+export interface BonusDTO {
+  enabled: boolean;
+  opensAt: string; // ISO
+  unlocked: boolean;
+  opened: boolean;
+  title: string | null;
+  message: string | null;
 }
 
 export interface CalendarDTO {
@@ -49,6 +66,10 @@ export interface CalendarDTO {
   editable: boolean;
   /** token d'édition valide présent (le créateur) */
   owner: boolean;
+  defaultDesign: Design;
+  /** jours avant Noël (0 = le jour J), null si hors période */
+  daysToChristmas: number | null;
+  bonus: BonusDTO | null;
   days: DayBoxDTO[];
 }
 

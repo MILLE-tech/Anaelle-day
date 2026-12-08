@@ -45,7 +45,7 @@ export async function PATCH(req: Request, { params }: { params: { slug: string }
     return NextResponse.json({ error: "Non autorisé" }, { status: 401 });
   }
   const body = await req.json().catch(() => ({}));
-  const data: { recipientName?: string; senderName?: string; timezone?: string } = {};
+  const data: Record<string, unknown> = {};
   if (typeof body.recipientName === "string") data.recipientName = body.recipientName.trim().slice(0, 40);
   if (typeof body.senderName === "string") data.senderName = body.senderName.trim().slice(0, 40);
   if (typeof body.timezone === "string") {
@@ -56,6 +56,17 @@ export async function PATCH(req: Request, { params }: { params: { slug: string }
       return NextResponse.json({ error: "Fuseau horaire invalide" }, { status: 400 });
     }
   }
+  if (typeof body.defaultDesign === "string" && ["classic", "noel", "scrap"].includes(body.defaultDesign)) data.defaultDesign = body.defaultDesign;
+  if (typeof body.bonusEnabled === "boolean") data.bonusEnabled = body.bonusEnabled;
+  if (typeof body.bonusTitle === "string") data.bonusTitle = body.bonusTitle.slice(0, 120);
+  if (typeof body.bonusMessage === "string") data.bonusMessage = body.bonusMessage.slice(0, 1500);
+  if (body.bonusAt === null) data.bonusAt = null;
+  else if (typeof body.bonusAt === "string") {
+    const dt = new Date(body.bonusAt);
+    if (!Number.isNaN(dt.getTime())) data.bonusAt = dt;
+  }
+  // Modifier le contenu de la case bonus la « rallume ».
+  if ("bonusTitle" in data || "bonusMessage" in data) data.bonusOpened = false;
   await prisma.calendar.update({ where: { id: cal.id }, data });
   return NextResponse.json({ ok: true });
 }

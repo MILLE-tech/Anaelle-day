@@ -57,7 +57,7 @@ h1, h2, h3, .font-display { font-family: var(--font-fraunces), Georgia, serif; }
 
 /* ---------- Impression : seule la carte cadeau ---------- */
 @media print {
-  @page { size: A5 landscape; margin: 0; }
+  @page { margin: 0; }
   body { background: #fff !important; }
   body * { visibility: hidden !important; }
   #print-card, #print-card * { visibility: visible !important; }
@@ -103,3 +103,27 @@ h1, h2, h3, .font-display { font-family: var(--font-fraunces), Georgia, serif; }
 .sb-open .sb-env .n { margin-top: 8px; }
 .sb-inner::after { display: none !important; }
 .sb-inner.sb-env { background: #FFF8EA !important; }
+
+/* ---------- Design Noël ---------- */
+.noel-bg {
+  background:
+    radial-gradient(1200px 500px at 50% -10%, rgba(255,255,255,.12), transparent 60%),
+    linear-gradient(180deg, #14492F 0%, #0F3A25 55%, #0B2E1D 100%);
+}
+@keyframes fall {
+  0% { transform: translate3d(0, -12vh, 0) rotate(0deg); }
+  50% { transform: translate3d(var(--sway), 50vh, 0) rotate(180deg); }
+  100% { transform: translate3d(calc(var(--sway) * -1), 112vh, 0) rotate(360deg); }
+}
+.fall-item { animation-name: fall; animation-timing-function: linear; animation-iteration-count: infinite; will-change: transform; }
+@keyframes heartbeat { 0%,100% { transform: scale(1); } 15% { transform: scale(1.07); } 30% { transform: scale(1); } 45% { transform: scale(1.05); } }
+@media (prefers-reduced-motion: reduce) { .fall-item { animation: none; } }
+
+/* ---------- Page souvenirs imprimable ---------- */
+@media print {
+  body:has(#souvenirs) * { visibility: hidden !important; }
+  #souvenirs, #souvenirs * { visibility: visible !important; }
+  #souvenirs { position: absolute !important; left: 0; top: 0; width: 100%; padding: 14mm; box-sizing: border-box; }
+  body:has(#souvenirs) { background: #fff !important; }
+  #souvenirs .avoid-break { break-inside: avoid; }
+}

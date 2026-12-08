@@ -5,12 +5,23 @@ import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import { Check, Eye, Gift, Link2 } from "lucide-react";
 import { api, getToken, setToken } from "@/lib/client";
-import { TIMEZONES, type CalendarDTO, type DayBoxDTO } from "@/lib/types";
+import { TIMEZONES, type CalendarDTO, type DayBoxDTO, type Design } from "@/lib/types";
+import { zonedTime } from "@/lib/dates";
 import { TypeIcon } from "./TypeIcon";
 import DayEditor from "./DayEditor";
 import PublishSheet from "./PublishSheet";
 import Toast from "./Toast";
 import { useToast } from "./useToast";
+
+/** ISO → valeur d'un <input type=datetime-local> dans le fuseau donné. */
+function localInput(iso: string, tz: string): string {
+  const p = Object.fromEntries(
+    new Intl.DateTimeFormat("en-CA", { timeZone: tz, year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" })
+      .formatToParts(new Date(iso))
+      .map((x) => [x.type, x.value])
+  );
+  return `${p.year}-${p.month}-${p.day}T${p.hour}:${p.minute}`;
+}
 
 function itemFilled(d: { type: string; title: string | null; message: string | null; mediaUrl: string | null; musicLink: string | null }): boolean {
   switch (d.type) {
@@ -63,13 +74,34 @@ export default function Editor({ slug, tokenParam }: { slug: string; tokenParam:
     load();
   }, [load]);
 
-  const patchHeader = (patch: Partial<Pick<CalendarDTO, "recipientName" | "senderName" | "timezone">>) => {
+  const patchHeader = (patch: Partial<Pick<CalendarDTO, "recipientName" | "senderName" | "timezone" | "defaultDesign">>) => {
     setCal((c) => (c ? { ...c, ...patch } : c));
     clearTimeout(saveTimer.current);
     saveTimer.current = setTimeout(() => {
       api(`/api/calendars/${slug}`, { method: "PATCH", token, body: JSON.stringify(patch) }).catch(() =>
         toast.show("Sauvegarde impossible")
       );
+    }, 500);
+  };
+
+  const patchBonus = (patch: { bonusEnabled?: boolean; bonusAt?: string | null; bonusTitle?: string; bonusMessage?: string }) => {
+    setCal((c) =>
+      c && c.bonus
+        ? {
+            ...c,
+            bonus: {
+              ...c.bonus,
+              ...(patch.bonusEnabled !== undefined ? { enabled: patch.bonusEnabled } : {}),
+              ...(patch.bonusAt ? { opensAt: patch.bonusAt } : {}),
+              ...(patch.bonusTitle !== undefined ? { title: patch.bonusTitle } : {}),
+              ...(patch.bonusMessage !== undefined ? { message: patch.bonusMessage } : {}),
+            },
+          }
+        : c
+    );
+    clearTimeout(saveTimer.current);
+    saveTimer.current = setTimeout(() => {
+      api(`/api/calendars/${slug}`, { method: "PATCH", token, body: JSON.stringify(patch) }).catch(() => toast.show("Sauvegarde impossible"));
     }, 500);
   };
 
@@ -160,6 +192,51 @@ export default function Editor({ slug, tokenParam }: { slug: string; tokenParam:
         </label>
       </section>
 
+      <section className="card mt-3 space-y-3 p-4">
+        <label className="block text-xs font-semibold text-ink/60">
+          Design proposé à l&apos;ouverture
+          <select className="input mt-1 text-base font-normal text-ink" value={cal.defaultDesign} onChange={(e) => patchHeader({ defaultDesign: e.target.value as Design })}>
+            <option value="classic">Classique (cases de carton)</option>
+            <option value="noel">Noël (fond vert, flocons qui tombent)</option>
+            <option value="scrap">Carnet scrapbook</option>
+          </select>
+          <span className="mt-1 block font-normal text-ink/50">Elle pourra en changer avec les boutons en haut du calendrier.</span>
+        </label>
+      </section>
+
+      {cal.bonus && (
+        <section className="card mt-3 space-y-3 p-4">
+          <label className="flex items-center justify-between text-sm font-semibold">
+            <span>💝 Case bonus (grand cœur)</span>
+            <input type="checkbox" className="h-5 w-5 accent-[#C84B31]" checked={cal.bonus.enabled} onChange={(e) => patchBonus({ bonusEnabled: e.target.checked })} />
+          </label>
+          {cal.bonus.enabled && (
+            <>
+              <label className="block text-xs font-semibold text-ink/60">
+                S&apos;ouvre le (heure du fuseau du destinataire)
+                <input
+                  type="datetime-local"
+                  className="input mt-1 text-base font-normal text-ink"
+                  value={localInput(cal.bonus.opensAt, cal.timezone)}
+                  onChange={(e) => {
+                    const m = e.target.value.match(/^(\d+)-(\d+)-(\d+)T(\d+):(\d+)/);
+                    if (m) patchBonus({ bonusAt: zonedTime(+m[1], +m[2], +m[3], +m[4], +m[5], cal.timezone).toISOString() });
+                  }}
+                />
+              </label>
+              <label className="block text-xs font-semibold text-ink/60">
+                Titre
+                <input className="input mt-1 text-base font-normal text-ink" value={cal.bonus.title ?? ""} maxLength={120} onChange={(e) => patchBonus({ bonusTitle: e.target.value })} />
+              </label>
+              <label className="block text-xs font-semibold text-ink/60">
+                Contenu (affiché et copiable à l&apos;ouverture)
+                <textarea className="input mt-1 min-h-[90px] text-base font-normal text-ink" value={cal.bonus.message ?? ""} maxLength={1500} onChange={(e) => patchBonus({ bonusMessage: e.target.value })} />
+              </label>
+            </>
+          )}
+        </section>
+      )}
+
       <div className="mt-6 flex items-center justify-between text-sm">
         <span className="font-semibold">{filled} / 24 cases prêtes</span>
         <div className="h-2 w-40 overflow-hidden rounded-full bg-line">
@@ -181,6 +258,8 @@ export default function Editor({ slug, tokenParam }: { slug: string; tokenParam:
             >
               <span className="font-display text-xl font-semibold leading-none text-ink">{d.dayNumber}</span>
               <TypeIcon type={d.type} size={16} className={ok ? "mt-1.5 text-fir" : "mt-1.5 text-terracotta"} />
+              {d.reply && <span className="absolute bottom-1 right-1.5 text-xs" title="Elle a répondu">💬</span>}
+              {d.hint && <span className="absolute bottom-1 left-1.5 text-xs" title={d.hint}>💡</span>}
               {d.second && <span className="absolute left-1.5 top-1.5 rounded-full bg-gold px-1 text-[9px] font-bold text-ink">×2</span>}
               {d.isOpened && <span className="absolute bottom-1 text-[9px] font-semibold text-ink/40">ouverte</span>}
               {ok && <span className="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-fir" />}

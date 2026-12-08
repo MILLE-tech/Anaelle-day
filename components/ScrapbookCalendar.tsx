@@ -10,6 +10,7 @@ const ANIM: Record<Kind, "flip" | "tear" | "pop"> = { pol: "flip", tag: "flip", 
 const ROTS = [-6, 3, -3, 5, -5, 2, 6, -2, 4, -4, 1, -1];
 
 interface Props {
+  todayDay?: number | null;
   order: number[]; // permutation de 1..24
   byDay: Map<number, DayBoxDTO>;
   isOpened: (d: DayBoxDTO) => boolean;
@@ -19,7 +20,7 @@ interface Props {
   registerRef: (n: number, el: HTMLElement | null) => void;
 }
 
-export default function ScrapbookCalendar({ order, byDay, isOpened, breakingDay, shakingDay, onClickDay, registerRef }: Props) {
+export default function ScrapbookCalendar({ todayDay = null, order, byDay, isOpened, breakingDay, shakingDay, onClickDay, registerRef }: Props) {
   return (
     <div className="grid grid-cols-3 items-center justify-items-center gap-x-3 gap-y-7 py-4">
       {order.map((day) => {
@@ -42,6 +43,7 @@ export default function ScrapbookCalendar({ order, byDay, isOpened, breakingDay,
           <div key={day} ref={(el) => registerRef(day, el)} className="flex min-h-[112px] items-center justify-center">
             <button
               onClick={() => onClickDay(day)}
+              title={locked && box.hint ? `Indice : ${box.hint}` : undefined}
               aria-label={`Case ${day}${final ? " (dernier jour)" : ""}${locked ? " (verrouillée)" : opened ? " (ouverte)" : ""}`}
               className={`relative outline-none focus-visible:ring-2 focus-visible:ring-[#3B2410] ${shakingDay === day ? "animate-shake" : ""}`}
               style={{ transform: `rotate(${rot}deg)` }}
@@ -116,6 +118,10 @@ export default function ScrapbookCalendar({ order, byDay, isOpened, breakingDay,
                   </div>
                 )}
 
+                {day === todayDay && !opened && (
+                  <span className="absolute -top-3 left-1/2 z-10 -translate-x-1/2 whitespace-nowrap rounded-full bg-[#C84B31] px-2 py-0.5 text-[9px] font-bold uppercase text-white shadow">✨ Aujourd&apos;hui</span>
+                )}
+                {locked && box.hint && <span className="absolute -left-1 -top-1 text-sm">💡</span>}
                 {locked && <Lock size={13} className="absolute -bottom-2 -right-2 rounded-full bg-[#3B2410] p-[3px] text-white" />}
               </div>
             </button>

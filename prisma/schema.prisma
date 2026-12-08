@@ -18,6 +18,14 @@ model Calendar {
   status        String    @default("DRAFT") // DRAFT | PUBLISHED
   createdAt     DateTime  @default(now())
   publishedAt   DateTime?
+  // Design proposé par défaut (le visiteur peut en changer) : classic | noel | scrap
+  defaultDesign String    @default("classic")
+  // Case bonus à date d'ouverture précise (contenu masqué côté serveur avant l'heure)
+  bonusEnabled  Boolean   @default(false)
+  bonusAt       DateTime?
+  bonusTitle    String    @default("")
+  bonusMessage  String    @default("")
+  bonusOpened   Boolean   @default(false)
   days          DayBox[]
 }
 
@@ -37,6 +45,11 @@ model DayBox {
   message2   String    @default("")
   mediaUrl2  String?
   musicLink2 String?
+  // Indice visible avant l'ouverture
+  hint       String    @default("")
+  // Réponse du destinataire
+  reply      String    @default("")
+  repliedAt  DateTime?
   isOpened   Boolean   @default(false)
   openedAt   DateTime?
 

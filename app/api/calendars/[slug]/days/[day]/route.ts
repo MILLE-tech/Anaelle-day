@@ -34,7 +34,8 @@ export async function PUT(req: Request, { params }: { params: { slug: string; da
   const body = await req.json().catch(() => ({}));
   const data: Record<string, unknown> = {};
   // Case déjà ouverte puis modifiée : elle se « rallume » pour que le destinataire la rouvre.
-  if (existing?.isOpened) {
+  const contentChanged = ["type", "title", "message", "mediaUrl", "musicLink", "second"].some((k) => k in body);
+  if (existing?.isOpened && contentChanged) {
     data.isOpened = false;
     data.openedAt = null;
   }
@@ -43,6 +44,8 @@ export async function PUT(req: Request, { params }: { params: { slug: string; da
   const message = clean(body.message, 1500);
   if (title !== undefined) data.title = title;
   if (message !== undefined) data.message = message;
+  const hint = clean(body.hint, 60);
+  if (hint !== undefined) data.hint = hint.trim();
   const media = safeMedia(body.mediaUrl);
   if (media !== undefined) data.mediaUrl = media;
   const link = safeLink(body.musicLink);

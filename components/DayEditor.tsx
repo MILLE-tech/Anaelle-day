@@ -93,6 +93,7 @@ export default function DayEditor({ slug, token, box, onClose, onSaved, onNaviga
   const [error, setError] = useState<string | null>(null);
   const [lastIdea, setLastIdea] = useState<string>();
   const [scratchKey, setScratchKey] = useState(0);
+  const [hint, setHint] = useState(box.hint ?? "");
 
   const slot = (active === 1 && slots[1]) || slots[0];
   const update = (patch: Partial<Slot>) =>
@@ -130,7 +131,7 @@ export default function DayEditor({ slug, token, box, onClose, onSaved, onNaviga
       const saved = await api<DayBoxDTO>(`/api/calendars/${slug}/days/${box.dayNumber}`, {
         method: "PUT",
         token,
-        body: JSON.stringify({ ...slotPayload(slots[0]), second: slots[1] ? slotPayload(slots[1]) : null }),
+        body: JSON.stringify({ ...slotPayload(slots[0]), second: slots[1] ? slotPayload(slots[1]) : null, hint }),
       });
       onSaved(saved);
       if (next) onNavigate(next);
@@ -177,6 +178,13 @@ export default function DayEditor({ slug, token, box, onClose, onSaved, onNaviga
           {box.isOpened && (
             <p className="rounded-xl bg-gold-soft p-3 text-sm">✨ Cette case a déjà été ouverte. Si tu la modifies, elle se « rallumera » et le destinataire pourra la rouvrir pour voir le nouveau contenu.</p>
           )}
+          {box.reply && (
+            <p className="rounded-xl bg-fir-soft p-3 text-sm">💌 <strong>Sa réponse :</strong> {box.reply}</p>
+          )}
+          <label className="block text-xs font-semibold text-ink/60">
+            💡 Indice visible avant l&apos;ouverture (facultatif)
+            <input className="input mt-1 text-base font-normal text-ink" value={hint} maxLength={60} placeholder="Ex : ça se mange… 😋" onChange={(e) => setHint(e.target.value)} />
+          </label>
           <fieldset className="space-y-4 border-0 p-0">
             {/* Contenu 1 / Contenu 2 */}
             <div className="flex items-center gap-2">

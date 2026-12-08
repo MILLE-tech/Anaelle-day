@@ -34,6 +34,7 @@ export async function GET(req: Request, { params }: { params: { slug: string } }
         message: d.message,
         musicLink: d.musicLink,
         isOpened: d.isOpened,
+        hint: d.hint,
         media: await readMedia(d.mediaUrl),
         second: d.type2
           ? { type: d.type2, title: d.title2, message: d.message2, musicLink: d.musicLink2, media: await readMedia(d.mediaUrl2) }
@@ -42,7 +43,17 @@ export async function GET(req: Request, { params }: { params: { slug: string } }
   );
   return NextResponse.json({
     version: 1,
-    calendar: { recipientName: cal.recipientName, senderName: cal.senderName, timezone: cal.timezone, status: cal.status },
+    calendar: {
+      recipientName: cal.recipientName,
+      senderName: cal.senderName,
+      timezone: cal.timezone,
+      status: cal.status,
+      defaultDesign: cal.defaultDesign,
+      bonusEnabled: cal.bonusEnabled,
+      bonusAt: cal.bonusAt ? cal.bonusAt.toISOString() : null,
+      bonusTitle: cal.bonusTitle,
+      bonusMessage: cal.bonusMessage,
+    },
     days,
   });
 }

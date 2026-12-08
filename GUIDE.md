@@ -67,3 +67,9 @@ Le script affiche le nouveau lien d'édition et le lien à envoyer au destinatai
 ## 7. Technique
 Next.js 14 (App Router) · TypeScript · Prisma + SQLite · Tailwind · framer-motion · canvas-confetti · qrcode.
 Tests API : serveur lancé, puis `npm run test:api`.
+
+## Nouveautés
+- **3 designs** : Classique, Noël (fond vert, flocons/pains d'épices/cerfs qui tombent), Carnet. Le créateur choisit celui proposé par défaut (éditeur) ; le visiteur change avec les boutons du haut.
+- **Case bonus** (grand cœur) : à activer et remplir dans l'éditeur, avec sa date/heure d'ouverture. Le contenu n'est jamais envoyé avant l'heure.
+- **Indices** 💡 par case, **réponses** 💬 du destinataire (visibles dans l'éditeur), case du jour mise en avant, guirlande de progression, « J-N avant Noël », carillon + vibration (bouton son), rappel quotidien `.ics`, page « Revoir mes cases » imprimable en PDF.
+- Les cases voisines ne sont jamais deux numéros consécutifs.

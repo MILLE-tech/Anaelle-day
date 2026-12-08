@@ -23,4 +23,23 @@ ok(open1.second?.title === "C", "2e contenu renvoyé à l'ouverture");
 const real = await j(await fetch(`${B}/api/calendars/${c.slug}?token=${c.editToken}`));
 ok(real.editable === false, "vue destinataire par défaut même avec token (pas d'édition)");
 ok((await fetch(`${B}/api/upload`, { method: "POST", body: new FormData() })).status === 401, "upload sans token refusé");
+
+// --- bonus / indices / réponses ---
+const pt = (body) => fetch(`${B}/api/calendars/${c.slug}`, { method: "PATCH", headers: H, body: JSON.stringify(body) });
+await pt({ bonusEnabled: true, bonusTitle: "BTITLE", bonusMessage: "BSECRET" });
+await fetch(`${B}/api/calendars/${c.slug}/days/20`, { method: "PUT", headers: H, body: JSON.stringify({ type: "NOTE", message: "x", hint: "HINT20" }) });
+const lockedView = await j(await fetch(`${B}/api/calendars/${c.slug}`));
+ok(lockedView.bonus?.unlocked === false && lockedView.bonus.message === null, "bonus : contenu masqué avant l'heure");
+ok(!JSON.stringify(lockedView).includes("BSECRET"), "bonus : aucune fuite");
+ok(lockedView.days[19].hint === "HINT20" && lockedView.days[19].message === null, "indice visible, contenu masqué");
+ok((await fetch(`${B}/api/calendars/${c.slug}/bonus`, { method: "POST" })).status === 403, "bonus : ouverture refusée avant l'heure");
+ok((await fetch(`${B}/api/calendars/${c.slug}/bonus?simulate=26`, { method: "POST" })).status === 403, "bonus : simulation sans token refusée");
+const bOpen = await j(await fetch(`${B}/api/calendars/${c.slug}/bonus?simulate=26&token=${c.editToken}`, { method: "POST" }));
+ok(bOpen.message === "BSECRET", "bonus : ouvert en simulation créateur");
+const rp = await fetch(`${B}/api/calendars/${c.slug}/reply/1?simulate=1&token=${c.editToken}`, { method: "POST", body: JSON.stringify({ reply: "❤️" }), headers: { "content-type": "application/json" } });
+ok(rp.ok, "réponse en simulation acceptée (non enregistrée)");
+ok((await fetch(`${B}/api/calendars/${c.slug}/reply/20`, { method: "POST", body: JSON.stringify({ reply: "x" }), headers: { "content-type": "application/json" } })).status === 403, "réponse sur case future refusée");
+const ed = await j(await fetch(`${B}/api/calendars/${c.slug}?token=${c.editToken}&edit=1`));
+ok(ed.bonus?.message === "BSECRET", "bonus visible dans l'éditeur");
+
 process.exit(fail ? 1 : 0);

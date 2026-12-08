@@ -1,6 +1,6 @@
 import type { Calendar, DayBox } from "@prisma/client";
-import type { CalendarDTO, Plan, DayBoxDTO } from "./types";
-import { currentAdventDay, nextUnlock, simulationAllowed } from "./dates";
+import type { BonusDTO, CalendarDTO, Design, Plan, DayBoxDTO } from "./types";
+import { currentAdventDay, daysToChristmas, defaultBonusAt, nextUnlock, simulationAllowed } from "./dates";
 import { boxDTO } from "./box";
 
 export interface ViewOpts {
@@ -12,6 +12,17 @@ export interface ViewOpts {
   simulate: number | null;
   /** le créateur (token valide) peut simuler une date */
   canSimulate: boolean;
+}
+
+export function bonusOpensAt(cal: Calendar): Date {
+  return cal.bonusAt ?? defaultBonusAt(cal.timezone, cal.createdAt.getFullYear());
+}
+
+/** La case bonus est-elle débloquée pour cette vue ? (réel : à l'heure dite ; simulation : à partir du 26.) */
+export function bonusUnlocked(cal: Calendar, opts: ViewOpts): boolean {
+  if (opts.simulate !== null && opts.canSimulate && simulationAllowed()) return opts.simulate >= 26;
+  if (opts.preview && opts.isOwner) return true;
+  return Date.now() >= bonusOpensAt(cal).getTime();
 }
 
 export function effectiveDay(cal: Calendar, opts: ViewOpts): { day: number; simulated: boolean } {
@@ -31,6 +42,21 @@ export function serializeCalendar(cal: Calendar & { days: DayBox[] }, opts: View
     .sort((a, b) => a.dayNumber - b.dayNumber)
     .map((d) => boxDTO(d, !editorMode && d.dayNumber > currentDay));
 
+  const editorMode2 = editorMode;
+  const unlocked = bonusUnlocked(cal, opts);
+  const bonus: BonusDTO | null = cal.bonusEnabled
+    ? {
+        enabled: true,
+        opensAt: bonusOpensAt(cal).toISOString(),
+        unlocked,
+        opened: cal.bonusOpened,
+        title: unlocked || editorMode2 ? cal.bonusTitle : null,
+        message: unlocked || editorMode2 ? cal.bonusMessage : null,
+      }
+    : editorMode2
+      ? { enabled: false, opensAt: bonusOpensAt(cal).toISOString(), unlocked: false, opened: false, title: cal.bonusTitle, message: cal.bonusMessage }
+      : null;
+
   const next = simulated || (opts.preview && opts.isOwner) || editorMode ? null : nextUnlock(cal.timezone, cal.createdAt);
 
   return {
@@ -48,6 +74,9 @@ export function serializeCalendar(cal: Calendar & { days: DayBox[] }, opts: View
     simulated,
     editable: editorMode,
     owner: opts.canSimulate,
+    defaultDesign: (cal.defaultDesign as Design) ?? "classic",
+    daysToChristmas: simulated ? (currentDay === 0 ? null : 25 - currentDay) : daysToChristmas(cal.timezone),
+    bonus,
     days,
   };
 }
