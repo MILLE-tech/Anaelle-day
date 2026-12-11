@@ -4,7 +4,7 @@ import { Plus, Trash2 } from "lucide-react";
 import { api } from "@/lib/client";
 
 interface Step { place: string; prompt: string; answers: string; hint1: string; hint2: string; givesKey: boolean }
-interface Cfg { enabled: boolean; intro: string; final: string; solved: number; steps: Step[] }
+interface Cfg { hint1Min: number; hint2Min: number; enabled: boolean; intro: string; final: string; solved: number; steps: Step[] }
 
 export default function TreasureEditor({ slug, token, onToast }: { slug: string; token: string; onToast: (m: string) => void }) {
   const [cfg, setCfg] = useState<Cfg | null>(null);
@@ -34,7 +34,7 @@ export default function TreasureEditor({ slug, token, onToast }: { slug: string;
 
   const save = async () => {
     try {
-      await api(url, { method: "PUT", token, body: JSON.stringify({ enabled: cfg.enabled, intro: cfg.intro, final: cfg.final, steps: cfg.steps }) });
+      await api(url, { method: "PUT", token, body: JSON.stringify({ enabled: cfg.enabled, intro: cfg.intro, final: cfg.final, hint1Min: cfg.hint1Min, hint2Min: cfg.hint2Min, steps: cfg.steps }) });
       setDirty(false);
       onToast("Chasse au trésor enregistrée ✓");
     } catch (e) {
@@ -62,12 +62,23 @@ export default function TreasureEditor({ slug, token, onToast }: { slug: string;
       {cfg.enabled && (
         <>
           <p className="text-xs text-ink/60">
-            Les réponses ne quittent jamais le serveur. Accents et majuscules sont ignorés ; sépare plusieurs réponses acceptées par « | ». Indice 1 après 8 min, indice 2 après 18 min sur chaque étape ; 3 erreurs d&apos;affilée bloquent 1 min (puis 2, 4…).
+            Les réponses ne quittent jamais le serveur. Accents et majuscules sont ignorés ; sépare plusieurs réponses acceptées par « | ». 3 erreurs d&apos;affilée bloquent 1 min (puis 2, 4…).
           </p>
           <label className="block text-xs font-semibold text-ink/60">
             Texte d&apos;introduction
             <textarea className="input mt-1 text-base font-normal text-ink" rows={2} value={cfg.intro} maxLength={600} onChange={(e) => set({ intro: e.target.value })} />
           </label>
+          <div className="grid grid-cols-2 gap-3">
+            <label className="block text-xs font-semibold text-ink/60">
+              Indice 1 après (minutes)
+              <input type="number" min={0} max={240} className="input mt-1 text-base font-normal text-ink" value={cfg.hint1Min} onChange={(e) => set({ hint1Min: Number(e.target.value) })} />
+            </label>
+            <label className="block text-xs font-semibold text-ink/60">
+              Indice 2 après (minutes)
+              <input type="number" min={0} max={240} className="input mt-1 text-base font-normal text-ink" value={cfg.hint2Min} onChange={(e) => set({ hint2Min: Number(e.target.value) })} />
+            </label>
+          </div>
+          <p className="-mt-1 text-xs text-ink/50">Compté depuis le début de chaque étape. 0 = indice dispo tout de suite.</p>
           {cfg.steps.map((s, i) => (
             <div key={i} className="space-y-2 rounded-2xl border border-line bg-white p-3">
               <div className="flex items-center justify-between text-xs font-semibold">

@@ -22,6 +22,8 @@ export async function GET(req: Request, { params }: { params: { slug: string } }
       intro: cal.treasureIntro,
       final: cal.treasureFinal,
       solved: cal.treasureSolved,
+      hint1Min: cal.treasureHint1Min,
+      hint2Min: cal.treasureHint2Min,
       steps: [...cal.treasureSteps].sort((a, b) => a.position - b.position).map((s) => ({
         place: s.place, prompt: s.prompt, answers: s.answers, hint1: s.hint1, hint2: s.hint2, givesKey: s.givesKey,
       })),
@@ -46,6 +48,10 @@ export async function PUT(req: Request, { params }: { params: { slug: string } }
   const data: Record<string, unknown> = {};
   if (typeof body.enabled === "boolean") data.treasureEnabled = body.enabled;
   if (typeof body.intro === "string") data.treasureIntro = s(body.intro, 600);
+  for (const [k, f] of [["hint1Min", "treasureHint1Min"], ["hint2Min", "treasureHint2Min"]] as const) {
+    const n = Number(body[k]);
+    if (body[k] !== undefined && Number.isFinite(n)) data[f] = Math.max(0, Math.min(240, Math.round(n)));
+  }
   if (typeof body.final === "string") data.treasureFinal = s(body.final, 1500);
   if (Array.isArray(body.steps)) {
     const steps = body.steps.slice(0, 20).map((x: Record<string, unknown>, i: number) => ({

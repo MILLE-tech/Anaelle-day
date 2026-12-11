@@ -59,8 +59,8 @@ export function treasureView(cal: Calendar & { treasureSteps: TreasureStep[] }):
   const view = (s: TreasureStep): TreasureStepView => ({ position: s.position, place: s.place, prompt: s.prompt, givesKey: s.givesKey });
   const cur = !finished ? steps[solved] : undefined;
   const since = (cal.treasureStepSince ?? new Date()).getTime();
-  const h1 = new Date(since + HINT1_MIN * 60000);
-  const h2 = new Date(since + HINT2_MIN * 60000);
+  const h1 = new Date(since + cal.treasureHint1Min * 60000);
+  const h2 = new Date(since + cal.treasureHint2Min * 60000);
   const now = Date.now();
   return {
     enabled: cal.treasureEnabled,

@@ -30,6 +30,8 @@ model Calendar {
   treasureEnabled    Boolean   @default(false)
   treasureIntro      String    @default("")
   treasureFinal      String    @default("")
+  treasureHint1Min   Int       @default(8)
+  treasureHint2Min   Int       @default(18)
   treasureSolved     Int       @default(0)
   treasureWrong      Int       @default(0)
   treasureLockUntil  DateTime?
