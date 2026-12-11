@@ -26,6 +26,17 @@ model Calendar {
   bonusTitle    String    @default("")
   bonusMessage  String    @default("")
   bonusOpened   Boolean   @default(false)
+  // Chasse au trésor (progression côté serveur, réponses jamais envoyées au client)
+  treasureEnabled    Boolean   @default(false)
+  treasureIntro      String    @default("")
+  treasureFinal      String    @default("")
+  treasureSolved     Int       @default(0)
+  treasureWrong      Int       @default(0)
+  treasureLockUntil  DateTime?
+  treasureStepSince  DateTime?
+  treasureStartedAt  DateTime?
+  treasureFinishedAt DateTime?
+  treasureSteps      TreasureStep[]
   days          DayBox[]
 }
 
@@ -55,4 +66,20 @@ model DayBox {
 
   @@unique([calendarId, dayNumber])
   @@index([calendarId])
+}
+
+model TreasureStep {
+  id         String   @id @default(cuid())
+  calendarId String
+  calendar   Calendar @relation(fields: [calendarId], references: [id], onDelete: Cascade)
+  position   Int
+  place      String   @default("")
+  prompt     String   @default("")
+  // réponses acceptées séparées par « | »
+  answers    String   @default("")
+  hint1      String   @default("")
+  hint2      String   @default("")
+  givesKey   Boolean  @default(false)
+
+  @@unique([calendarId, position])
 }

@@ -327,6 +327,11 @@ export default function CalendarView({ slug, preview, tokenParam }: { slug: stri
               <BellRing size={14} /> Me rappeler chaque jour
             </button>
           )}
+          {cal.treasureEnabled && (
+            <Link href={`/tresor/${slug}`} className={`flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold ${chip}`}>
+              🗺️ Chasse au trésor
+            </Link>
+          )}
           {showSouvenirs && (
             <Link href={`/c/${slug}/souvenirs${preview ? `?preview=1` : ""}`} className={`flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold ${chip}`}>
               <BookHeart size={14} /> Revoir mes cases

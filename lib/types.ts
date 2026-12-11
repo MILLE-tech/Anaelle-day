@@ -70,6 +70,7 @@ export interface CalendarDTO {
   /** jours avant Noël (0 = le jour J), null si hors période */
   daysToChristmas: number | null;
   bonus: BonusDTO | null;
+  treasureEnabled: boolean;
   days: DayBoxDTO[];
 }
 

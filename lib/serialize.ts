@@ -77,6 +77,7 @@ export function serializeCalendar(cal: Calendar & { days: DayBox[] }, opts: View
     defaultDesign: (cal.defaultDesign as Design) ?? "classic",
     daysToChristmas: simulated ? (currentDay === 0 ? null : 25 - currentDay) : daysToChristmas(cal.timezone),
     bonus,
+    treasureEnabled: cal.treasureEnabled,
     days,
   };
 }

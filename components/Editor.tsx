@@ -10,6 +10,7 @@ import { zonedTime } from "@/lib/dates";
 import { TypeIcon } from "./TypeIcon";
 import DayEditor from "./DayEditor";
 import PublishSheet from "./PublishSheet";
+import TreasureEditor from "./TreasureEditor";
 import Toast from "./Toast";
 import { useToast } from "./useToast";
 
@@ -236,6 +237,8 @@ export default function Editor({ slug, tokenParam }: { slug: string; tokenParam:
           )}
         </section>
       )}
+
+      <TreasureEditor slug={slug} token={token} onToast={toast.show} />
 
       <div className="mt-6 flex items-center justify-between text-sm">
         <span className="font-semibold">{filled} / 24 cases prêtes</span>

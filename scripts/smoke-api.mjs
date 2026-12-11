@@ -42,4 +42,22 @@ ok((await fetch(`${B}/api/calendars/${c.slug}/reply/20`, { method: "POST", body:
 const ed = await j(await fetch(`${B}/api/calendars/${c.slug}?token=${c.editToken}&edit=1`));
 ok(ed.bonus?.message === "BSECRET", "bonus visible dans l'éditeur");
 
+
+// --- chasse (réponses jamais exposées, progression serveur) ---
+const tp = (path, body, method = "POST") => fetch(`${B}/api/calendars/${c.slug}/treasure${path}`, { method, headers: H, body: JSON.stringify(body) });
+await tp("", { enabled: true, final: "FINALTXT", useDefaults: true }, "PUT");
+const t0 = await j(await fetch(`${B}/api/calendars/${c.slug}/treasure`));
+ok(t0.total === 8 && t0.solved === 0 && t0.current?.position === 1, "chasse : démarre à l'étape 1");
+ok(!JSON.stringify(t0).includes("echo") && !JSON.stringify(t0).includes("FINALTXT"), "chasse : réponse et message final masqués");
+ok(t0.current.hint1 === null, "chasse : indice 1 verrouillé au départ");
+const bad = await j(await tp("/answer", { answer: "nimporte" }));
+ok(bad.correct === false && bad.solved === 0, "chasse : mauvaise réponse refusée");
+const good = await j(await tp("/answer", { answer: "L'Écho" }));
+ok(good.correct === true && good.solved === 1, "chasse : bonne réponse (accents/majuscules tolérés)");
+await tp("/answer", { answer: "x" }); await tp("/answer", { answer: "x" }); await tp("/answer", { answer: "x" });
+const locked = await tp("/answer", { answer: "37" });
+ok(locked.status === 429, "chasse : blocage après 3 erreurs");
+await tp("/reset", {});
+ok((await j(await fetch(`${B}/api/calendars/${c.slug}/treasure`))).solved === 0, "chasse : réinitialisation");
+
 process.exit(fail ? 1 : 0);
