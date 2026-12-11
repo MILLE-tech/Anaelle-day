@@ -7,6 +7,7 @@ import { ArrowLeft, Lightbulb, Lock } from "lucide-react";
 import { api, getToken } from "@/lib/client";
 import type { TreasureDTO } from "@/lib/treasure";
 import { playOpen } from "@/lib/sound";
+import FallingItems from "./FallingItems";
 
 // Points du chemin sur la carte (viewBox 360 × 520)
 const PTS = [
@@ -97,8 +98,9 @@ export default function TreasureGame({ slug }: { slug: string }) {
 
   const cur = t.current;
   return (
-    <main className="min-h-screen bg-[#2b1d0e] px-4 pb-16 pt-5 text-[#3B2410]">
-      <div className="mx-auto max-w-md">
+    <main className="noel-bg relative min-h-screen px-4 pb-16 pt-5 text-[#3B2410]">
+      <FallingItems />
+      <div className="relative z-10 mx-auto max-w-md">
         <div className="mb-3 flex items-center justify-between text-[#F5D98B]">
           <Link href={`/c/${slug}`} className="flex items-center gap-1 text-sm font-semibold"><ArrowLeft size={16} /> Calendrier</Link>
           <div className="flex gap-1 text-xl" aria-label={`${t.keys} clés sur ${t.keysNeeded}`}>
