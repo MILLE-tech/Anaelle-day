@@ -62,6 +62,11 @@ export async function PUT(req: Request, { params }: { params: { slug: string } }
       prisma.treasureStep.createMany({ data: steps.map((st: object) => ({ ...st, calendarId: cal.id })) }),
     ]);
   }
+  // Première activation sans étapes : on pré-remplit avec les exemples.
+  if (body.enabled === true && cal.treasureSteps.length === 0 && !Array.isArray(body.steps)) body.useDefaults = true;
+  if (body.useDefaults === true && !cal.treasureIntro && typeof body.intro !== "string") {
+    data.treasureIntro = "Pour ouvrir le coffre, tu dois retrouver 5 clés cachées sur la carte. Chaque lieu cache une énigme : résous-la pour avancer. Bonne chance… tu vas en avoir besoin 😏";
+  }
   if (body.useDefaults === true) {
     await prisma.$transaction([
       prisma.treasureStep.deleteMany({ where: { calendarId: cal.id } }),

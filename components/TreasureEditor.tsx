@@ -15,6 +15,16 @@ export default function TreasureEditor({ slug, token, onToast }: { slug: string;
   }, [url, token]);
   if (!cfg) return null;
 
+  const toggle = async (on: boolean) => {
+    if (on && cfg.steps.length === 0) {
+      await api(url, { method: "PUT", token, body: JSON.stringify({ enabled: true }) });
+      setCfg(await api<Cfg>(`${url}?edit=1`, { token }));
+      onToast("Exemples pré-remplis — modifie-les à ta guise !");
+      return;
+    }
+    set({ enabled: on });
+  };
+
   const set = (patch: Partial<Cfg>) => {
     setCfg({ ...cfg, ...patch });
     setDirty(true);
@@ -47,7 +57,7 @@ export default function TreasureEditor({ slug, token, onToast }: { slug: string;
     <section className="card mt-3 space-y-3 p-4">
       <label className="flex items-center justify-between text-sm font-semibold">
         <span>🗺️ Chasse au trésor</span>
-        <input type="checkbox" className="h-5 w-5 accent-[#C84B31]" checked={cfg.enabled} onChange={(e) => set({ enabled: e.target.checked })} />
+        <input type="checkbox" className="h-5 w-5 accent-[#C84B31]" checked={cfg.enabled} onChange={(e) => toggle(e.target.checked)} />
       </label>
       {cfg.enabled && (
         <>
