@@ -129,6 +129,17 @@ ol.p li p{margin:0}
 <li><b>Distance de sécurité</b> : au moins <span class="n">2 secondes</span> (davantage sur mouillé)</li>
 </ul></div>
 
+<div class="card"><h2><i>🆕</i>Jeunes permis</h2><ul>
+<li>18-24 ans : environ <b>9 %</b> de la population mais environ <span class="n">1 tué sur 5</span> · surtout des hommes, la nuit et le week-end</li>
+<li>Causes : <b>vitesse inadaptée, alcool/stupéfiants, inexpérience</b> (danger mal anticipé). Sur moto : beaucoup d'accidents <b>sans tiers</b> en virage</li>
+<li><b>Permis probatoire</b> : <span class="n">3 ans</span> (<span class="n">2 ans</span> si conduite accompagnée) · capital de <span class="n">6 points</span></li>
+<li>Points : <b>+2 par an</b> (3 ans) ou <b>+3 par an</b> (2 ans), jusqu'à 12</li>
+<li><b>Alcool</b> : <span class="n">0,2 g/L</span> sang (0,10 mg/L air) · dépassement : 135 € et <b>−6 pts</b></li>
+<li>Vitesses réduites : <span class="n">80</span> (routes à 90) · <span class="n">110</span> (voies rapides) · <span class="n">120</span> (autoroute)</li>
+<li>Perte de <b>≥ 3 points</b> : lettre + <b>stage obligatoire</b> · solde nul : <b>invalidation</b>, attente de <span class="n">6 mois</span></li>
+<li>Permis moto : <b>A1</b> 125 cm³ (11 kW) · <b>A2</b> 35 kW max, ≤ 0,2 kW/kg · <b>A</b> après <span class="n">2 ans</span> de A2 + formation de 7 h</li>
+</ul></div>
+
 <p class="note">Montants et points : repères de révision, à confirmer avec ton support de cours si un chiffre diffère.</p>
 </section>
 
@@ -197,7 +208,7 @@ navBtns.forEach(b=>b.onclick=()=>{
 });
 
 /* ---------- Banque de questions ---------- */
-const THEMES={equip:'Équipement',acci:'Accidentologie',meca:'Mécanique',cond:'Conduite & physique',regles:'Règles générales'};
+const THEMES={equip:'Équipement',acci:'Accidentologie',meca:'Mécanique',cond:'Conduite & physique',regles:'Règles générales',jeunes:'Jeunes permis'};
 // S = question simple (A/B) ; D = question double (A/B + C/D). c=true => proposition juste
 const S=(th,q,a,b,e)=>({th,q,parts:[{o:[{t:a[0],c:a[1]},{t:b[0],c:b[1]}]}],e});
 const D=(th,q,a,b,pq1,c,d,pq2,e)=>({th,q,parts:[{p:pq1,o:[{t:a[0],c:a[1]},{t:b[0],c:b[1]}]},{p:pq2,o:[{t:c[0],c:c[1]},{t:d[0],c:d[1]}]}],e});
@@ -303,6 +314,26 @@ S('cond',"Dans un groupe de motards :",
 S('cond',"Sur une chaussée avec gravillons :",
  ["Je réduis ma vitesse et j'évite les gestes brusques.",true],["J'accélère pour stabiliser la moto.",false],
  "Gravillons = adhérence réduite : <b>ralentir</b>, éviter freinage et inclinaison brusques."),
+// ---- Jeunes permis
+S('jeunes',"Un conducteur en permis probatoire :",
+ ["Doit respecter un taux d'alcool maximal de 0,2 g/L de sang.",true],["Peut conduire avec 0,5 g/L comme un permis acquis.",false],
+ "Probatoire : <b>0,2 g/L</b> de sang. Dépassement : 135 € et retrait de <b>6 points</b>."),
+S('jeunes',"La durée du permis probatoire :",
+ ["Est de 3 ans, ou 2 ans après une conduite accompagnée.",true],["Est toujours de 5 ans.",false],
+ "<b>3 ans</b>, réduits à <b>2 ans</b> avec conduite accompagnée. Capital initial : 6 points."),
+S('jeunes',"Un jeune conducteur en permis probatoire :",
+ ["Doit respecter des vitesses maximales réduites (80 / 110 / 120 km/h).",true],["Peut rouler à 130 km/h sur autoroute si les conditions sont bonnes.",false],
+ "<b>80</b> km/h sur routes à 90, <b>110</b> km/h sur voies rapides, <b>120</b> km/h sur autoroute."),
+D('jeunes',"Jeunes conducteurs et accidents.",
+ ["Les 18-24 ans représentent environ 1 tué sur 5 pour moins de 10 % de la population.",true],["Les jeunes sont moins touchés que les autres tranches d'âge.",false],"Accidentologie :",
+ ["L'inexpérience, la vitesse et l'alcool sont des causes majeures chez les jeunes.",true],["Les accidents de jeunes motards sont toujours dus à un tiers.",false],"Causes :",
+ "Les jeunes sont <b>sur-représentés</b>. Beaucoup d'accidents moto sont <b>sans tiers</b> (virage, vitesse inadaptée)."),
+S('jeunes',"En permis probatoire, vous perdez 3 points ou plus :",
+ ["Vous devez suivre un stage de sensibilisation obligatoire.",true],["Il n'y a aucune conséquence tant que le solde n'est pas nul.",false],
+ "Perte de <b>≥ 3 points</b> : lettre et <b>stage obligatoire</b>. Solde nul : invalidation, 6 mois avant de repasser."),
+S('jeunes',"Le permis moto A2 :",
+ ["Limite la puissance à 35 kW avec un rapport ≤ 0,2 kW/kg.",true],["Permet de conduire toutes les motos sans limite.",false],
+ "A2 : <b>35 kW max</b>. Accès au permis A après <b>2 ans</b> de A2 et 7 h de formation."),
 // ---- Règles générales
 S('regles',"Un panneau de danger porte, sur le même poteau, un panonceau de limitation à 50 km/h :",
  ["La limitation s'applique jusqu'à la fin du danger.",true],["Elle s'applique jusqu'au prochain panneau de fin de limitation.",false],
