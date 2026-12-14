@@ -1,49 +1,431 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="fr">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>💖 Une question…</title>
-  <link rel="icon" href="B1E1C482-C3C4-4ACC-B284-C1556B8D7BF8.png" type="image/png">
-  <link rel="apple-touch-icon" href="B1E1C482-C3C4-4ACC-B284-C1556B8D7BF8.png">
-  <meta name="theme-color" content="#ff7fc9">
-  <link rel="stylesheet" href="style.css" />
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0f17">
+<title>Code Moto ETM – Révisions express</title>
+<style>
+:root{--bg:#0b0f17;--card:#141b28;--card2:#1b2435;--line:#26324a;--txt:#e8edf7;--mut:#93a0b8;--acc:#ff7a1a;--acc2:#ffb066;--ok:#22c55e;--okbg:#0f3a22;--ko:#ef4444;--kobg:#431616;--warn:#fbbf24}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--txt);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:17px;line-height:1.45;overflow-x:hidden}
+body{padding-bottom:calc(32px + env(safe-area-inset-bottom))}
+header{padding:calc(14px + env(safe-area-inset-top)) 16px 4px;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+header h1{margin:0;font-size:20px;letter-spacing:.2px}
+header span{color:var(--acc2);font-size:13px;white-space:nowrap}
+nav{position:sticky;top:0;z-index:10;display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:8px 10px;background:linear-gradient(var(--bg) 85%,transparent)}
+nav button{min-height:58px;border:1px solid var(--line);background:var(--card);color:var(--mut);border-radius:14px;font:inherit;font-size:13px;font-weight:700;line-height:1.15;padding:6px 4px;cursor:pointer;transition:.15s}
+nav button small{display:block;font-weight:500;font-size:11px;opacity:.85;margin-top:2px}
+nav button.on{background:var(--acc);color:#1a0d00;border-color:var(--acc)}
+main{padding:6px 12px 0;max-width:720px;margin:0 auto}
+.tab{display:none;animation:fade .25s}.tab.on{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin:12px 0}
+.card h2{margin:0 0 10px;font-size:18px;display:flex;gap:10px;align-items:center}
+.card h2 i{font-style:normal;font-size:22px}
+.card ul{margin:0;padding:0;list-style:none}
+.card li{padding:9px 0 9px 22px;border-top:1px solid var(--line);position:relative;font-size:16px}
+.card li:first-child{border-top:0}
+.card li:before{content:"";position:absolute;left:3px;top:17px;width:8px;height:8px;border-radius:50%;background:var(--acc)}
+b,.k{color:var(--acc2);font-weight:700}
+.n{background:var(--card2);color:var(--warn);padding:1px 7px;border-radius:8px;font-weight:700;white-space:nowrap}
+.note{font-size:13px;color:var(--mut);margin:14px 4px}
+.btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:56px;border:0;border-radius:16px;font:inherit;font-weight:700;font-size:17px;cursor:pointer;background:var(--acc);color:#1a0d00;margin-top:12px}
+.btn.sec{background:var(--card2);color:var(--txt);border:1px solid var(--line)}
+.btn:disabled{opacity:.4}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.chip{min-height:48px;padding:0 16px;border-radius:24px;border:1px solid var(--line);background:var(--card2);color:var(--txt);font:inherit;font-size:15px;cursor:pointer}
+.chip.on{background:var(--acc);color:#1a0d00;border-color:var(--acc);font-weight:700}
+.bar{height:10px;background:var(--card2);border-radius:6px;overflow:hidden;margin:6px 0 4px}
+.bar>div{height:100%;width:0;background:linear-gradient(90deg,var(--acc),var(--acc2));transition:width .3s}
+.meta{display:flex;justify-content:space-between;color:var(--mut);font-size:13px}
+.q{font-size:18px;font-weight:700;margin:12px 0 4px}
+.part{margin:14px 0 4px;padding-top:2px}
+.part .pq{color:var(--acc2);font-weight:700;font-size:15px;margin-bottom:6px}
+.opt{display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left;min-height:62px;padding:12px 14px;margin:8px 0;border-radius:14px;border:2px solid var(--line);background:var(--card2);color:var(--txt);font:inherit;font-size:16px;cursor:pointer}
+.opt .L{flex:none;width:32px;height:32px;border-radius:9px;background:var(--bg);display:grid;place-items:center;font-weight:800;color:var(--acc2)}
+.opt.sel{border-color:var(--acc);background:#2a2013}
+.opt.good{border-color:var(--ok);background:var(--okbg)}
+.opt.good .L{background:var(--ok);color:#04210f}
+.opt.bad{border-color:var(--ko);background:var(--kobg)}
+.opt.bad .L{background:var(--ko);color:#fff}
+.opt.miss{border-style:dashed}
+.opt .tag{margin-left:auto;font-size:12px;font-weight:700;white-space:nowrap;padding-left:6px}
+.expl{margin-top:12px;padding:14px;border-radius:14px;background:var(--card2);border-left:5px solid var(--acc);font-size:15px}
+.expl.ok{border-color:var(--ok)}.expl.ko{border-color:var(--ko)}
+.expl strong{display:block;margin-bottom:4px}
+.hint{color:var(--mut);font-size:13px;margin:2px 0 0}
+.score{text-align:center;padding:10px 0}
+.score .big{font-size:64px;font-weight:800;color:var(--acc2);line-height:1}
+.verdict{display:inline-block;margin-top:10px;padding:10px 18px;border-radius:30px;font-weight:800}
+.verdict.y{background:var(--okbg);color:#7df0a8;border:2px solid var(--ok)}
+.verdict.n2{background:var(--kobg);color:#ffa0a0;border:2px solid var(--ko)}
+ol.p{list-style:none;counter-reset:p;padding:0;margin:0}
+ol.p li{counter-increment:p;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 14px 14px 56px;margin:10px 0;position:relative;font-size:16px}
+ol.p li:before{content:counter(p);position:absolute;left:12px;top:12px;width:32px;height:32px;border-radius:50%;background:var(--acc);color:#1a0d00;font-weight:800;display:grid;place-items:center}
+ol.p li h3{margin:0 0 4px;font-size:16.5px;color:var(--acc2)}
+ol.p li p{margin:0}
+.hidden{display:none!important}
+</style>
 </head>
+<body>
+<header><h1>🏍️ Code Moto · ETM</h1><span>Révision express</span></header>
+<nav id="nav">
+  <button data-t="fiches" class="on">FICHES EXPRESS<small>5 min</small></button>
+  <button data-t="quiz">QUIZ EXPRESS<small>séries de 10</small></button>
+  <button data-t="pieges">PIÈGES CLASSIQUES<small>top 10</small></button>
+</nav>
+<main>
 
-<body class="bg bg-ask">
+<!-- ============ FICHES ============ -->
+<section class="tab on" id="fiches">
 
-  <div class="bg-decor" aria-hidden="true">
-    <img class="bg-photo p1"  src="photos/IMG_0349.JPG"  alt="">
-    <img class="bg-photo p2"  src="photos/IMG_1498.JPG"  alt="">
-    <img class="bg-photo p3"  src="photos/IMG_2260.JPG"  alt="">
-    <img class="bg-photo p4"  src="photos/IMG_2398.JPG"  alt="">
-    <img class="bg-photo p5"  src="photos/IMG_5620.JPG"  alt="">
-    <img class="bg-photo p6"  src="photos/IMG_5919.JPG"  alt="">
-    <img class="bg-photo p7"  src="photos/IMG_6186.JPG"  alt="">
-    <img class="bg-photo p8"  src="photos/IMG_6866.JPG"  alt="">
-    <img class="bg-photo p9"  src="photos/IMG_7671.JPG"  alt="">
-    <img class="bg-photo p10" src="photos/IMG_8904.JPG" alt="">
+<div class="card"><h2><i>🪖</i>Équipement obligatoire &amp; sanctions</h2><ul>
+<li><b>Casque homologué ET attaché</b> (conducteur + passager). Sanction : <span class="n">135 €</span> <span class="n">−3 pts</span></li>
+<li><b>4 éléments rétroréfléchissants</b> sur le casque (avant, arrière, côté gauche, côté droit) – <span class="n">150 cm²</span> au total</li>
+<li><b>Gants certifiés CE</b> : obligatoires partout, conducteur ET passager. Sanction : <span class="n">68 €</span> <span class="n">−1 pt</span></li>
+<li><b>Gilet jaune</b> : à avoir à portée de main (pas au fond d'un coffre) et à <b>enfiler avant de sortir</b> en cas d'arrêt d'urgence</li>
+<li><b>Passager</b> : âge mini <span class="n">5 ans</span> · casque + gants CE · repose-pieds · poignée/prise en main</li>
+<li>Vêtements <b>clairs / fluo</b> = mieux vu. Pas de vêtement flottant. Visière propre, non rayée, <b>jamais teintée la nuit</b></li>
+<li>Charge : <b>bas et proche du centre de gravité</b>, sacoches fixées &gt; sac à dos</li>
+</ul></div>
+
+<div class="card"><h2><i>📊</i>Chiffres clés d'accidentologie</h2><ul>
+<li>Motards = <b>moins de 2 %</b> du trafic mais environ <b>1 tué sur 5</b> sur la route</li>
+<li><b>Sur-risque</b> : environ <span class="n">×20</span> d'être tué par km parcouru par rapport à une voiture</li>
+<li><b>Hors agglomération</b> : accidents moins nombreux mais <b>plus graves</b> (vitesse, virages) → majorité des tués</li>
+<li><b>Agglomération</b> : plus d'accidents, surtout avec un <b>tiers</b> (intersections, refus de priorité, « je ne l'ai pas vu »)</li>
+<li><b>Accidents sans tiers</b> (seul) : environ <span class="n">1/3</span> des motards tués → vitesse inadaptée, virage mal négocié, perte de contrôle</li>
+<li><b>Alcool</b> – permis acquis : <span class="n">0,5 g/L</span> sang (0,25 mg/L air) · permis <b>probatoire</b> : <span class="n">0,2 g/L</span> sang (0,10 mg/L air)</li>
+<li>L'alcool réduit le champ visuel et allonge le temps de réaction. Ni café ni eau ne l'éliminent</li>
+</ul></div>
+
+<div class="card"><h2><i>🔧</i>Mécanique &amp; contrôles</h2><ul>
+<li><b>Pneus</b> : profondeur mini <span class="n">1 mm</span> (témoin d'usure TWI) · aucune hernie, craquelure ni objet planté</li>
+<li><b>Pression</b> : contrôlée <b>à froid</b>. Avec passager/bagages → <b>augmenter</b> selon constructeur. Sous-gonflé = échauffement, usure, tenue dégradée</li>
+<li><b>Chaîne</b> : flèche <span class="n">2 à 3 cm</span> · ni trop tendue (usure) ni trop lâche (risque de saut) · graissée</li>
+<li><b>Huile moteur</b> : moto à plat/sur béquille centrale, entre mini et maxi. Voyant huile allumé = <b>arrêt immédiat</b></li>
+<li><b>Liquide de frein</b> : entre mini et maxi. Baisse = plaquettes usées ou fuite. Levier spongieux = danger</li>
+<li><b>Liquide de refroidissement</b> : contrôle <b>moteur FROID</b> (risque de brûlure)</li>
+</ul></div>
+
+<div class="card"><h2><i>🌀</i>Conduite &amp; physique</h2><ul>
+<li><b>Effet gyroscopique</b> : plus la vitesse augmente, plus les roues stabilisent la moto. À basse vitesse = moins stable</li>
+<li><b>Contre-braquage</b> (au-dessus de ~<span class="n">30 km/h</span>) : pour tourner à droite, <b>je pousse la poignée droite</b> (inverse à gauche) → la moto se couche</li>
+<li><b>Trajectoire de sécurité (EDSR)</b> : voir loin, s'écarter des dangers. Virage à <b>gauche</b> : aborder côté <b>droit</b> de sa voie. Virage à <b>droite</b> : aborder côté <b>gauche</b> sans toucher la ligne. Le <b>corps</b> penché peut dépasser la ligne médiane</li>
+<li><b>Regard</b> loin, dans la sortie du virage. Freiner <b>avant</b> le virage, moto droite</li>
+<li><b>Freinage sur mouillé</b> : distance ≈ <span class="n">×2</span> · avant + arrière ensemble, progressif · éviter marquages blancs, plaques d'égout, gravillons</li>
+<li><b>Inter-files (CIF)</b> : chaussées séparées, au moins 2 voies dans le sens, trafic dense, <b>vitesse modérée</b> et faible écart de vitesse avec les files, entre les <b>files de gauche</b></li>
+<li><b>Conduite en groupe</b> : ligne droite → <b>quinconce</b> · virage / route étroite → <b>file indienne</b> · moins expérimenté juste derrière le guide · distances maintenues</li>
+</ul></div>
+
+<div class="card"><h2><i>🚧</i>Règles générales liées à la moto</h2><ul>
+<li><b>Panneau de danger + limitation sur le même poteau</b> : la limitation s'applique <b>jusqu'à la fin du danger</b> (pas jusqu'au poteau suivant)</li>
+<li><b>Implantation des panneaux de danger</b> : <span class="n">150 m</span> avant hors agglo · <span class="n">50 m</span> en agglomération</li>
+<li><b>Feux de brouillard avant</b> : éclairent <b>large</b> mais <b>moins loin</b> que les feux de route · seulement si visibilité &lt; 50 m (brouillard, neige)</li>
+<li><b>Excès de vitesse</b> : &lt;20 km/h → <span class="n">1 pt</span> · 20–29 → <span class="n">2 pts</span> · 30–39 → <span class="n">3 pts</span> · 40–49 → <span class="n">4 pts</span> · <b>≥ 50 km/h = délit</b> (6 pts, jusqu'à 3 mois de prison, 3 750 € d'amende, suspension, confiscation possible)</li>
+<li><b>Wheeling / rodéo motorisé</b> = <b>délit</b> (jusqu'à 1 an de prison et 15 000 € d'amende, saisie du véhicule)</li>
+<li><b>Distance de sécurité</b> : au moins <span class="n">2 secondes</span> (davantage sur mouillé)</li>
+</ul></div>
+
+<p class="note">Montants et points : repères de révision, à confirmer avec ton support de cours si un chiffre diffère.</p>
+</section>
+
+<!-- ============ QUIZ ============ -->
+<section class="tab" id="quiz">
+  <div id="qSetup">
+    <div class="card">
+      <h2><i>🎯</i>Nouvelle série de 10</h2>
+      <p class="hint">Choisis un thème ou mélange tout.</p>
+      <div class="chips" id="chips"></div>
+      <button class="btn" id="startBtn">Démarrer la série</button>
+      <p class="hint" id="lastScore" style="margin-top:12px"></p>
+    </div>
+    <p class="note">Comme à l'examen : coche <b>toutes</b> les propositions justes (zéro, une ou deux). Une question n'est juste que si <b>tout</b> est correct.</p>
   </div>
 
-  <div class="floaty" aria-hidden="true"></div>
-
-  <main class="card" id="mainCard">
-    <div class="badge">💌</div>
-
-    <h1>Veux-tu être ma Anaëlle ?</h1>
-    <p class="subtitle">Promis… je ferai tout pour te faire sourire 🥺✨</p>
-
-    <div class="buttons">
-      <button class="btn btn-yes" id="yesBtn" type="button" aria-label="Bouton Oui">
-        OUI 💖
-      </button>
-
-      <button class="btn btn-no" id="noBtn" type="button" aria-label="Bouton Non">
-        NON 😅
-      </button>
+  <div id="qPlay" class="hidden">
+    <div class="card" style="margin-bottom:0">
+      <div class="meta"><span id="qCount"></span><span id="qTheme"></span></div>
+      <div class="bar"><div id="bar"></div></div>
     </div>
-  </main>
+    <div class="card" id="qBody"></div>
+    <button class="btn" id="validBtn">Valider</button>
+    <button class="btn sec hidden" id="nextBtn">Question suivante</button>
+  </div>
 
-  <script src="script.js"></script>
+  <div id="qEnd" class="hidden">
+    <div class="card score">
+      <div class="meta" style="justify-content:center">Score final</div>
+      <div class="big"><span id="finalScore">0</span>/10</div>
+      <div id="verdict" class="verdict"></div>
+      <div id="errList" class="hint" style="margin-top:14px;text-align:left"></div>
+    </div>
+    <button class="btn" id="replayErr">Rejouer mes erreurs</button>
+    <button class="btn sec" id="again">Nouvelle série</button>
+    <button class="btn sec" id="toMenu">Changer de thème</button>
+  </div>
+</section>
+
+<!-- ============ PIEGES ============ -->
+<section class="tab" id="pieges">
+<ol class="p">
+<li><h3>Limitation + panneau de danger</h3><p>La limitation placée sur le même poteau que le panneau de danger dure <b>jusqu'à la fin du danger</b>, pas jusqu'à un panneau de fin.</p></li>
+<li><h3>Le corps passe la ligne médiane</h3><p>En virage à gauche, la moto peut rester dans sa voie alors que <b>le corps du motard dépasse au-dessus de la ligne</b>. Aborde côté droit de ta voie.</p></li>
+<li><h3>Sac à dos vs sacoche fixée</h3><p>Sac à dos = déséquilibre et risque en cas de chute. Préfère <b>sacoches fixées</b>, charge basse et centrée.</p></li>
+<li><h3>Feux de brouillard ≠ feux de route</h3><p>Ils éclairent <b>large mais moins loin</b>. Interdits par temps clair (visibilité &gt; 50 m).</p></li>
+<li><h3>Casque attaché mais pas homologué</h3><p>Il faut les <b>deux</b> : homologué ET attaché, plus 4 éléments rétroréfléchissants.</p></li>
+<li><h3>Pression des pneus</h3><p>Toujours contrôlée <b>à froid</b>, et <b>augmentée</b> avec passager/bagages selon le constructeur.</p></li>
+<li><h3>Niveau de refroidissement</h3><p>On contrôle <b>moteur froid</b> uniquement. Huile : moto d'aplomb. Frein : entre mini et maxi.</p></li>
+<li><h3>Contre-braquage</h3><p>À vitesse, pour aller à droite on <b>pousse à droite</b>. Ne pas confondre avec braquer « du côté où l'on va » à l'arrêt.</p></li>
+<li><h3>Alcool : probatoire vs acquis</h3><p><b>0,2 g/L</b> en probatoire, <b>0,5 g/L</b> en permis acquis. Aucun remède pour éliminer plus vite.</p></li>
+<li><h3>Hors agglo vs agglo</h3><p>Hors agglomération : <b>plus grave</b>. Agglomération : <b>plus d'accidents avec tiers</b>. Et environ 1/3 des tués le sont <b>sans tiers</b>.</p></li>
+</ol>
+<p class="note">Astuce : si deux propositions te paraissent justes, relis l'énoncé. Les deux peuvent l'être, ou aucune.</p>
+</section>
+
+</main>
+
+<script>
+/* ---------- Navigation ---------- */
+const navBtns=document.querySelectorAll('#nav button');
+navBtns.forEach(b=>b.onclick=()=>{
+  navBtns.forEach(x=>x.classList.toggle('on',x===b));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on',t.id===b.dataset.t));
+  window.scrollTo({top:0,behavior:'smooth'});
+});
+
+/* ---------- Banque de questions ---------- */
+const THEMES={equip:'Équipement',acci:'Accidentologie',meca:'Mécanique',cond:'Conduite & physique',regles:'Règles générales'};
+// S = question simple (A/B) ; D = question double (A/B + C/D). c=true => proposition juste
+const S=(th,q,a,b,e)=>({th,q,parts:[{o:[{t:a[0],c:a[1]},{t:b[0],c:b[1]}]}],e});
+const D=(th,q,a,b,pq1,c,d,pq2,e)=>({th,q,parts:[{p:pq1,o:[{t:a[0],c:a[1]},{t:b[0],c:b[1]}]},{p:pq2,o:[{t:c[0],c:c[1]},{t:d[0],c:d[1]}]}],e});
+
+const BANK=[
+// ---- Équipement
+S('equip',"Un motard roule avec un casque bien attaché, mais non homologué.",
+ ["Il est en règle puisque le casque est attaché.",false],["Il commet une infraction.",true],
+ "Le casque doit être <b>homologué ET attaché</b>. Sanction : 135 € et retrait de 3 points."),
+S('equip',"Concernant le port des gants :",
+ ["Des gants certifiés CE sont obligatoires pour le conducteur et le passager.",true],["Ils ne sont obligatoires que hors agglomération.",false],
+ "Gants CE obligatoires <b>partout</b>, pour le conducteur <b>et</b> le passager (68 €, retrait de 1 point)."),
+S('equip',"À propos des dispositifs rétroréfléchissants :",
+ ["Le casque doit porter 4 éléments rétroréfléchissants (avant, arrière, côtés).",true],["Le gilet jaune doit être porté en permanence en roulant.",false],
+ "4 éléments rétroréfléchissants sur le casque. Le gilet jaune se porte <b>en cas d'arrêt d'urgence</b> sur la chaussée ou ses abords, pas en roulant."),
+D('equip',"Gilet de sécurité et passager.",
+ ["En cas d'arrêt d'urgence sur la route, j'enfile le gilet avant de sortir sur la chaussée.",true],["Le gilet peut rester au fond du top-case, ce qui compte c'est de l'avoir.",false],"Gilet jaune :",
+ ["Un passager doit avoir au moins 5 ans.",true],["Un passager peut ne pas porter de casque sur une route peu fréquentée.",false],"Passager :",
+ "Gilet <b>accessible</b> et enfilé avant de sortir. Passager : <b>5 ans minimum</b>, casque et gants CE, repose-pieds obligatoires."),
+S('equip',"Pour transporter une charge sur une moto :",
+ ["Un sac à dos lourd sur le dos est la meilleure solution.",false],["Il faut placer les charges lourdes bas et près du centre de gravité, dans des sacoches fixées.",true],
+ "Un sac à dos déséquilibre le motard et aggrave les blessures en cas de chute. Sacoches <b>fixées</b>, charge <b>basse et centrée</b>."),
+D('equip',"Visibilité et vêtements.",
+ ["Une visière rayée ou sale réduit fortement la visibilité, surtout face au soleil bas ou la nuit.",true],["La nuit, une visière teintée est conseillée pour limiter l'éblouissement.",false],"Visière :",
+ ["Un vêtement clair ou fluo améliore la visibilité du motard.",true],["Un vêtement ample qui flotte offre une bonne protection.",false],"Vêtements :",
+ "Visière <b>propre, non rayée, jamais teintée la nuit</b>. Vêtements <b>ajustés</b> et visibles (clair, fluo, rétroréfléchissant)."),
+S('equip',"Un motard transporte un passager :",
+ ["Le passager doit pouvoir poser ses pieds sur des repose-pieds.",true],["Un enfant de 3 ans peut voyager s'il est bien tenu.",false],
+ "Âge mini : <b>5 ans</b>. Repose-pieds obligatoires, casque et gants CE."),
+// ---- Accidentologie
+S('acci',"À propos des motards dans l'accidentologie :",
+ ["Ils représentent moins de 2 % du trafic mais environ 1 tué sur 5.",true],["Leur risque d'être tué par km est à peu près le même qu'en voiture.",false],
+ "Le motard est un usager <b>vulnérable</b> : environ <b>20 fois plus</b> de risque d'être tué par km qu'un automobiliste."),
+S('acci',"Hors agglomération comparé à l'agglomération :",
+ ["Les accidents de moto hors agglomération sont en moyenne plus graves.",true],["Les accidents mortels de motards sont plus nombreux en agglomération.",false],
+ "Hors agglomération : vitesses élevées, virages → <b>gravité plus forte</b>, majorité des tués. En ville : plus d'accidents mais moins graves."),
+S('acci',"Les accidents sans tiers (le motard est seul en cause) :",
+ ["Ils représentent environ un tiers des motards tués.",true],["Ils ne sont jamais liés à la vitesse.",false],
+ "Causes fréquentes : <b>vitesse inadaptée, virage mal négocié, perte de contrôle</b>."),
+D('acci',"Alcool et permis.",
+ ["Permis probatoire : le taux légal est de 0,2 g/L de sang.",true],["Permis probatoire : le taux légal est de 0,5 g/L de sang.",false],"Probatoire :",
+ ["Permis acquis : le taux légal est de 0,5 g/L de sang (0,25 mg/L d'air expiré).",true],["Un café fort permet d'éliminer plus vite l'alcool.",false],"Permis acquis :",
+ "<b>0,2 g/L</b> en probatoire, <b>0,5 g/L</b> en permis acquis. Seul le <b>temps</b> élimine l'alcool."),
+S('acci',"Effets de l'alcool sur un motard :",
+ ["Il réduit le champ visuel et allonge le temps de réaction.",true],["Il améliore la confiance donc la maîtrise de la moto.",false],
+ "Fausse confiance et <b>perte de vigilance</b> : le risque augmente dès les premiers verres."),
+S('acci',"Parmi les causes fréquentes d'accident en agglomération :",
+ ["Un automobiliste qui n'a pas vu le motard (refus de priorité).",true],["Le motard est toujours seul en cause.",false],
+ "En ville, beaucoup d'accidents impliquent un <b>tiers</b> : intersections, tourne-à-gauche, « je ne l'ai pas vu »."),
+// ---- Mécanique
+S('meca',"Pour les pneumatiques d'une moto :",
+ ["La profondeur minimale des sculptures est de 1 mm.",true],["La pression se contrôle juste après un long trajet, pneus chauds.",false],
+ "Mini légal : <b>1 mm</b> (témoin d'usure). Pression : toujours à <b>froid</b>, une pression chaude est plus élevée."),
+S('meca',"À propos de la pression des pneus :",
+ ["Elle se contrôle à froid.",true],["Avec passager et bagages, il faut la régler selon les valeurs du constructeur.",true],
+ "Les <b>deux</b> sont justes. Chargée, la moto demande une pression plus élevée selon la notice."),
+S('meca',"La chaîne de transmission :",
+ ["La flèche doit être d'environ 2 à 3 cm.",true],["Plus elle est tendue, mieux c'est.",false],
+ "Flèche <b>2-3 cm</b>. Trop tendue : usure rapide. Trop lâche : risque de saut."),
+D('meca',"Niveaux et liquides.",
+ ["Le niveau d'huile se contrôle moto d'aplomb, entre le mini et le maxi.",true],["Le liquide de refroidissement se contrôle moteur chaud pour mieux voir le niveau.",false],"Huile et refroidissement :",
+ ["Une baisse du niveau de liquide de frein peut signaler une usure des plaquettes ou une fuite.",true],["Compléter régulièrement le liquide de frein est normal.",false],"Liquide de frein :",
+ "Refroidissement : <b>moteur froid</b> (brûlure). Frein : une baisse = <b>plaquettes usées ou fuite</b>, à faire vérifier."),
+S('meca',"Le voyant d'huile s'allume en roulant :",
+ ["Je m'arrête immédiatement dès que possible en sécurité.",true],["Je continue jusqu'au garage, quelques kilomètres ne risquent rien.",false],
+ "Manque de pression d'huile = <b>arrêt immédiat</b>, sinon casse moteur."),
+S('meca',"Un pneu sous-gonflé :",
+ ["Augmente l'adhérence en virage.",false],["Chauffe, s'use plus vite et dégrade la tenue de route.",true],
+ "Le sous-gonflage <b>dégrade</b> tenue de route, freinage et durée de vie du pneu."),
+S('meca',"Un levier de frein devient spongieux :",
+ ["C'est sans gravité tant que la moto freine encore.",false],["C'est un défaut sérieux, à faire contrôler avant de rouler.",true],
+ "Air dans le circuit ou fuite : <b>perte d'efficacité du freinage</b> possible."),
+// ---- Conduite & physique
+S('cond',"L'effet gyroscopique :",
+ ["Stabilise davantage la moto quand la vitesse augmente.",true],["Rend la moto plus stable à très basse vitesse.",false],
+ "Roues en rotation = effet stabilisant, <b>proportionnel à la vitesse</b>. À basse vitesse la moto est moins stable."),
+S('cond',"Le contre-braquage, à vitesse suffisante (au-dessus de ~30 km/h) :",
+ ["Pour tourner à droite, je pousse la poignée droite.",true],["Il est inefficace dès 30 km/h.",false],
+ "Pousser côté virage fait <b>coucher</b> la moto du bon côté. Utile surtout pour incliner vite ou éviter un obstacle."),
+D('cond',"Trajectoire de sécurité.",
+ ["En virage à gauche, mon corps penché peut dépasser la ligne médiane même si les roues restent dans ma voie.",true],["Seules les roues comptent pour savoir si je déborde.",false],"Virage à gauche :",
+ ["Je peux aborder un virage à gauche côté droit de ma voie.",true],["Je dois coller la ligne médiane pour voir plus loin.",false],"Placement :",
+ "Le <b>corps</b> compte. Virage à gauche : <b>côté droit</b> de sa voie pour garder de la marge face aux véhicules arrivant en face."),
+S('cond',"Freinage sur chaussée mouillée :",
+ ["La distance de freinage peut doubler.",true],["On peut freiner aussi fort que sur sol sec.",false],
+ "Sur mouillé : distance <b>≈ ×2</b>, freinage <b>progressif</b>, avant + arrière ensemble."),
+S('cond',"Sur chaussée mouillée :",
+ ["Les marquages blancs et plaques d'égout sont particulièrement glissants.",true],["Les marquages blancs offrent une meilleure adhérence.",false],
+ "Marquages, plaques, gravillons, flaques d'huile : <b>zones à éviter</b> ou à franchir moto droite sans freiner."),
+S('cond',"Pour freiner correctement :",
+ ["J'utilise le frein avant et le frein arrière ensemble.",true],["En virage serré, j'utilise uniquement le frein avant, fort.",false],
+ "Freiner <b>avant</b> le virage, moto droite. Un coup de frein fort en inclinaison provoque la chute."),
+D('cond',"Circulation inter-files.",
+ ["La CIF est autorisée sans condition sur toutes les routes.",false],["La CIF se fait sur routes à chaussées séparées, entre les files de gauche, à vitesse modérée.",true],"Principe :",
+ ["En CIF, l'écart de vitesse avec les files doit rester faible.",true],["Rouler vite est conseillé pour être plus visible.",false],"Vitesse :",
+ "CIF : <b>conditions strictes</b> (voies séparées, trafic dense, vitesse modérée, faible écart de vitesse), jamais en roulant vite."),
+S('cond',"Conduite en groupe, en ligne droite hors agglomération :",
+ ["Les motos se placent en quinconce.",true],["En virage, elles restent en quinconce.",false],
+ "Ligne droite : <b>quinconce</b>. Virage ou route étroite : <b>file indienne</b>."),
+S('cond',"Dans un groupe de motards :",
+ ["Le moins expérimenté se place juste derrière le guide.",true],["On se rapproche le plus possible pour être mieux vu.",false],
+ "Garder les <b>distances de sécurité</b> : un groupe serré ne laisse aucune marge de freinage."),
+S('cond',"Sur une chaussée avec gravillons :",
+ ["Je réduis ma vitesse et j'évite les gestes brusques.",true],["J'accélère pour stabiliser la moto.",false],
+ "Gravillons = adhérence réduite : <b>ralentir</b>, éviter freinage et inclinaison brusques."),
+// ---- Règles générales
+S('regles',"Un panneau de danger porte, sur le même poteau, un panonceau de limitation à 50 km/h :",
+ ["La limitation s'applique jusqu'à la fin du danger.",true],["Elle s'applique jusqu'au prochain panneau de fin de limitation.",false],
+ "La limitation <b>s'arrête à la fin du danger</b>, même sans panneau de fin."),
+D('regles',"Distances d'implantation des panneaux de danger.",
+ ["Hors agglomération, ils sont placés à environ 150 m du danger.",true],["Hors agglomération, ils sont placés à environ 50 m du danger.",false],"Hors agglomération :",
+ ["En agglomération, ils sont placés à environ 50 m du danger.",true],["En agglomération, ils sont placés à environ 150 m du danger.",false],"En agglomération :",
+ "<b>150 m</b> hors agglomération, <b>50 m</b> en agglomération."),
+S('regles',"Les feux de brouillard avant :",
+ ["Éclairent large mais moins loin que les feux de route.",true],["Peuvent s'utiliser par temps clair en complément des feux de croisement.",false],
+ "À utiliser <b>seulement si visibilité &lt; 50 m</b> (brouillard, neige). Pas de portée longue comme les feux de route."),
+S('regles',"Vous croisez un véhicule de nuit en feux de route :",
+ ["Je passe en feux de croisement pour ne pas l'éblouir.",true],["Je garde mes feux de route, il fera de même.",false],
+ "On passe en <b>croisement</b> à l'approche d'un autre usager."),
+D('regles',"Sanctions graves.",
+ ["Un excès de vitesse de 50 km/h ou plus est un délit.",true],["Un excès de vitesse de 50 km/h ou plus reste une simple contravention.",false],"Excès de vitesse :",
+ ["Le wheeling ou rodéo motorisé est un délit passible de prison.",true],["Le wheeling n'est qu'une contravention de 135 €.",false],"Wheeling / rodéo :",
+ "Excès ≥ 50 km/h = <b>délit</b> (6 pts, suspension, confiscation possible). Rodéo motorisé = <b>délit</b> (jusqu'à 1 an de prison, 15 000 €)."),
+S('regles',"Excès de vitesse de 20 à 29 km/h au-dessus de la limite :",
+ ["Retrait de 2 points.",true],["Retrait de 1 point seulement.",false],
+ "&lt;20 → 1 pt · <b>20-29 → 2 pts</b> · 30-39 → 3 pts · 40-49 → 4 pts · ≥50 → 6 pts."),
+S('regles',"Distance de sécurité entre deux véhicules :",
+ ["Elle correspond à au moins 2 secondes.",true],["Elle ne s'applique qu'en agglomération.",false],
+ "<b>2 secondes minimum</b> partout, davantage sur chaussée mouillée."),
+S('regles',"Un panneau de danger « virage » est associé à une limitation de 40 km/h sur le même poteau. Après le virage :",
+ ["Je peux reprendre la vitesse autorisée habituelle.",true],["Je dois rester à 40 km/h jusqu'au prochain panneau.",false],
+ "Limitation associée à un panneau de danger : valable <b>jusqu'à la fin du danger</b>.")
+];
+
+/* ---------- Quiz ---------- */
+const $=id=>document.getElementById(id);
+let theme='all',session=[],idx=0,sel=[],validated=false,results=[];
+
+(function buildChips(){
+  const wrap=$('chips');
+  const add=(k,l)=>{const b=document.createElement('button');b.className='chip'+(k===theme?' on':'');b.textContent=l;
+    b.onclick=()=>{theme=k;[...wrap.children].forEach(c=>c.classList.toggle('on',c===b))};wrap.appendChild(b)};
+  add('all','🔀 Tout mélanger');
+  Object.entries(THEMES).forEach(([k,v])=>add(k,v));
+})();
+function showLast(){
+  try{const l=JSON.parse(localStorage.getItem('etmLast')||'null');
+    $('lastScore').textContent=l?'Dernière série : '+l.s+'/10':'';}catch(e){}
+}
+showLast();
+
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function show(id){['qSetup','qPlay','qEnd'].forEach(x=>$(x).classList.toggle('hidden',x!==id));window.scrollTo({top:0})}
+
+function start(list){
+  session=list;idx=0;results=[];show('qPlay');render();
+}
+function newSeries(){
+  const pool=BANK.filter(q=>theme==='all'||q.th===theme);
+  start(shuffle(pool).slice(0,10));
+}
+function render(){
+  const q=session[idx];validated=false;
+  sel=q.parts.map(p=>p.o.map(()=>false));
+  $('qCount').textContent='Question '+(idx+1)+' / '+session.length;
+  $('qTheme').textContent=THEMES[q.th];
+  $('bar').style.width=(idx/session.length*100)+'%';
+  const body=$('qBody');body.innerHTML='';
+  const h=document.createElement('div');h.className='q';h.textContent=q.q;body.appendChild(h);
+  const hint=document.createElement('div');hint.className='hint';
+  hint.textContent=q.parts.length>1?'Question double : coche les propositions justes dans chaque bloc.':'Coche toutes les propositions justes (aucune, une ou deux).';
+  body.appendChild(hint);
+  let L=0;
+  q.parts.forEach((p,pi)=>{
+    const d=document.createElement('div');d.className='part';
+    if(p.p){const t=document.createElement('div');t.className='pq';t.textContent=p.p;d.appendChild(t)}
+    p.o.forEach((o,oi)=>{
+      const b=document.createElement('button');b.className='opt';b.dataset.p=pi;b.dataset.o=oi;
+      b.innerHTML='<span class="L">'+'ABCD'[L++]+'</span><span></span><span class="tag"></span>';
+      b.children[1].textContent=o.t;
+      b.onclick=()=>{if(validated)return;sel[pi][oi]=!sel[pi][oi];b.classList.toggle('sel',sel[pi][oi])};
+      d.appendChild(b);
+    });
+    body.appendChild(d);
+  });
+  const v=$('validBtn'),n=$('nextBtn');v.classList.remove('hidden');n.classList.add('hidden');
+  n.textContent=idx===session.length-1?'Voir mon score':'Question suivante';
+}
+function validate(){
+  if(validated)return;validated=true;
+  const q=session[idx];let all=true;
+  document.querySelectorAll('#qBody .opt').forEach(b=>{
+    const pi=+b.dataset.p,oi=+b.dataset.o,o=q.parts[pi].o[oi],s=sel[pi][oi],tag=b.querySelector('.tag');
+    b.classList.remove('sel');
+    if(o.c&&s){b.classList.add('good');tag.textContent='✔ Juste'}
+    else if(o.c&&!s){b.classList.add('good','miss');tag.textContent='À cocher';all=false}
+    else if(!o.c&&s){b.classList.add('bad');tag.textContent='✘ Faux';all=false}
+  });
+  results.push(all);
+  const e=document.createElement('div');e.className='expl '+(all?'ok':'ko');
+  e.innerHTML='<strong>'+(all?'✅ Bonne réponse':'❌ Réponse incorrecte')+'</strong>'+q.e;
+  $('qBody').appendChild(e);
+  $('bar').style.width=((idx+1)/session.length*100)+'%';
+  $('validBtn').classList.add('hidden');$('nextBtn').classList.remove('hidden');
+  e.scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+function next(){
+  if(idx<session.length-1){idx++;render();window.scrollTo({top:0})}else finish();
+}
+function finish(){
+  const total=session.length,score=results.filter(Boolean).length,
+        pct=Math.round(score/total*10);
+  $('finalScore').textContent=total===10?score:pct;
+  document.querySelector('#qEnd .big').lastChild.textContent='/10';
+  const v=$('verdict'),ok=(total===10?score:pct)>=9;
+  v.className='verdict '+(ok?'y':'n2');
+  v.textContent=ok?'✅ Prêt pour l\'examen':'💪 Pas encore – encore une série !';
+  const errs=session.filter((q,i)=>!results[i]);
+  $('errList').innerHTML=errs.length?'<b>À retravailler :</b><br>'+errs.map(q=>'• '+q.q).join('<br>'):'Sans-faute, bravo !';
+  $('replayErr').classList.toggle('hidden',!errs.length);
+  $('replayErr').onclick=()=>start(shuffle(errs));
+  if(total===10){try{localStorage.setItem('etmLast',JSON.stringify({s:score}))}catch(e){};showLast()}
+  show('qEnd');
+}
+$('startBtn').onclick=newSeries;
+$('validBtn').onclick=validate;
+$('nextBtn').onclick=next;
+$('again').onclick=newSeries;
+$('toMenu').onclick=()=>show('qSetup');
+</script>
 </body>
 </html>
