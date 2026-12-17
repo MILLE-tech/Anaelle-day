@@ -103,7 +103,6 @@ export default function DayEditor({ slug, token, box, allBoxes, onClose, onSaved
 
   const { type, title, message, photoUrl, voiceUrl, musicLink } = slot;
 
-  const [showScratch, setShowScratch] = useState(false);
   // titre de bon → numéro de la première autre case qui l'utilise
   const usedElsewhere = new Map<string, number>();
   for (const b of allBoxes) {
@@ -111,7 +110,11 @@ export default function DayEditor({ slug, token, box, allBoxes, onClose, onSaved
     for (const it of [b, b.second]) if (it && it.type === "SCRATCH" && it.title) usedElsewhere.set(ideaKey(it.title), b.dayNumber);
   }
   const scratchIdeas = IDEAS_BY_TYPE("SCRATCH");
-  const usedCount = scratchIdeas.filter((i) => usedElsewhere.has(ideaKey(i.title))).length;
+  // Temps réel : bons des autres cases (enregistrés) + ceux de cette case en cours de saisie
+  const hereKeys = new Set(slots.filter((sl): sl is Slot => !!sl && sl.type === "SCRATCH" && !!sl.title).map((sl) => ideaKey(sl.title)));
+  const usedKeys = new Set([...usedElsewhere.keys(), ...hereKeys]);
+  const usedCount = scratchIdeas.filter((i) => usedKeys.has(ideaKey(i.title))).length;
+  const remaining = scratchIdeas.length - usedCount;
   const currentUsedIn = type === "SCRATCH" ? usedElsewhere.get(ideaKey(title)) : undefined;
 
   const pickIdea = () => {
@@ -260,41 +263,51 @@ export default function DayEditor({ slug, token, box, allBoxes, onClose, onSaved
               ))}
             </div>
 
-            <button onClick={pickIdea} className="btn btn-ghost w-full border-dashed text-fir">
-              <Shuffle size={16} /> Idée aléatoire
-            </button>
+            {type !== "SCRATCH" && (
+              <button onClick={pickIdea} className="btn btn-ghost w-full border-dashed text-fir">
+                <Shuffle size={16} /> Idée aléatoire
+              </button>
+            )}
 
             {type === "SCRATCH" && (
               <div className="rounded-2xl border border-line bg-white p-3">
-                <button onClick={() => setShowScratch((v) => !v)} className="flex w-full items-center justify-between text-left text-sm font-semibold">
+                <div className="flex items-center justify-between text-sm font-semibold">
                   <span>🎟️ Propositions à gratter</span>
-                  <span className="text-xs font-medium text-ink/60">
-                    {scratchIdeas.length} au total · <span className="text-terracotta">{usedCount} utilisées</span> · {scratchIdeas.length - usedCount} restantes
-                  </span>
-                </button>
-                {showScratch && (
-                  <ul className="mt-2 max-h-56 space-y-1 overflow-y-auto pr-1">
-                    {scratchIdeas.map((i) => {
-                      const used = usedElsewhere.get(ideaKey(i.title));
-                      return (
-                        <li key={i.title}>
-                          <button
-                            onClick={() => {
-                              update({ title: i.title, message: i.message });
-                              setScratchKey((k) => k + 1);
-                            }}
-                            className={`flex w-full items-center justify-between gap-2 rounded-xl border px-2.5 py-1.5 text-left text-xs ${
-                              used ? "border-red-300 bg-red-50 text-red-700" : "border-line bg-paper text-ink hover:bg-gold-soft"
-                            }`}
-                          >
-                            <span>{i.title}</span>
-                            {used && <span className="shrink-0 font-bold">⚠️ déjà en case {used}</span>}
-                          </button>
-                        </li>
-                      );
-                    })}
-                  </ul>
-                )}
+                  <span className="rounded-full bg-fir px-2.5 py-0.5 text-xs text-white tabular-nums">{usedCount} / {scratchIdeas.length} utilisés</span>
+                </div>
+                <div className="mt-2 h-2 overflow-hidden rounded-full bg-line">
+                  <div className="h-full rounded-full bg-terracotta transition-all" style={{ width: `${(usedCount / scratchIdeas.length) * 100}%` }} />
+                </div>
+                <p className="mt-1 text-xs text-ink/60">
+                  <strong className="text-fir">{remaining} restants</strong> · en rouge : déjà choisis dans une autre case
+                </p>
+                <ul className="mt-2 max-h-64 space-y-1 overflow-y-auto pr-1">
+                  {scratchIdeas.map((i) => {
+                    const k = ideaKey(i.title);
+                    const used = usedElsewhere.get(k);
+                    const here = hereKeys.has(k);
+                    return (
+                      <li key={i.title}>
+                        <button
+                          onClick={() => {
+                            update({ title: i.title, message: i.message });
+                            setScratchKey((n) => n + 1);
+                          }}
+                          className={`flex w-full items-center justify-between gap-2 rounded-xl border px-2.5 py-1.5 text-left text-xs ${
+                            used
+                              ? "border-red-400 bg-red-50 text-red-700"
+                              : here
+                                ? "border-fir bg-fir-soft font-semibold text-fir"
+                                : "border-line bg-paper text-ink hover:bg-gold-soft"
+                          }`}
+                        >
+                          <span>{i.title}</span>
+                          {used ? <span className="shrink-0 font-bold">🚨 déjà en case {used}</span> : here ? <span className="shrink-0">✓ choisi ici</span> : null}
+                        </button>
+                      </li>
+                    );
+                  })}
+                </ul>
               </div>
             )}
             {currentUsedIn && (

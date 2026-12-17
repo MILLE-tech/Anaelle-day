@@ -8,6 +8,7 @@ import { api, getToken, setToken } from "@/lib/client";
 import { TIMEZONES, type CalendarDTO, type DayBoxDTO, type Design } from "@/lib/types";
 import { zonedTime } from "@/lib/dates";
 import { TypeIcon } from "./TypeIcon";
+import { IDEAS_BY_TYPE, ideaKey } from "@/lib/ideas";
 import DayEditor from "./DayEditor";
 import PublishSheet from "./PublishSheet";
 import TreasureEditor from "./TreasureEditor";
@@ -246,6 +247,25 @@ export default function Editor({ slug, tokenParam }: { slug: string; tokenParam:
           <div className="h-full rounded-full bg-terracotta transition-all" style={{ width: `${(filled / 24) * 100}%` }} />
         </div>
       </div>
+
+      {(() => {
+        const all = IDEAS_BY_TYPE("SCRATCH");
+        const keys = new Set<string>();
+        let manual = 0;
+        for (const d of cal.days) for (const it of [d, d.second]) if (it && it.type === "SCRATCH" && it.title) {
+          const k = ideaKey(it.title);
+          if (all.some((i) => ideaKey(i.title) === k)) keys.add(k);
+          else manual++;
+        }
+        const dup = cal.days.flatMap((d) => [d, d.second]).filter((it) => it && it.type === "SCRATCH" && it.title).length - keys.size - manual;
+        return (
+          <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-line bg-white px-3 py-2 text-xs">
+            <span className="font-semibold">🎟️ Bons à gratter</span>
+            <span><strong>{keys.size}</strong> utilisés · <strong className="text-fir">{all.length - keys.size}</strong> restants sur {all.length}{manual > 0 && ` · ${manual} perso`}</span>
+            {dup > 0 && <span className="w-full font-bold text-red-700">🚨 {dup} doublon(s) : un même bon est utilisé dans plusieurs cases</span>}
+          </div>
+        );
+      })()}
 
       <section className="mt-3 grid grid-cols-4 gap-2.5 sm:grid-cols-6" aria-label="Les 24 cases">
         {cal.days.map((d) => {
