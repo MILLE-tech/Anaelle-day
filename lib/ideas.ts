@@ -60,6 +60,47 @@ export const IDEAS: Idea[] = [
   { type: "SCRATCH", title: "Bon pour une soirée karaoké", message: "On chante tous nos tubes préférés, sans jugement (ou presque) 🎤" },
   { type: "SCRATCH", title: "Bon pour un dessert", message: "Je prépare le dessert de ton choix : tarte, fondant ou crêpes 🍰" },
 
+  // --- Bons à gratter (extra) ---
+  { type: "SCRATCH", title: "Bon pour un massage des pieds", message: "Dix minutes rien que pour tes pieds fatigués, crème douce incluse 🦶" },
+  { type: "SCRATCH", title: "Bon pour une soirée pyjama", message: "Pyjamas, plaids, pop-corn et film de Noël : la soirée est organisée 🛋️" },
+  { type: "SCRATCH", title: "Bon pour une glace", message: "La glace de ton choix, avec tous les toppings que tu veux 🍦" },
+  { type: "SCRATCH", title: "Bon pour un pique-nique", message: "Panier garni, plaid et coin tranquille choisi par toi 🧺" },
+  { type: "SCRATCH", title: "Bon pour un jeu de société", message: "Tu choisis le jeu et je te laisse même gagner (peut-être) 🎲" },
+  { type: "SCRATCH", title: "Bon pour une séance photo", message: "On fait de belles photos de nous, tenue et lieu au choix 📸" },
+  { type: "SCRATCH", title: "Bon pour un bain relaxant", message: "Bain moussant, bougies et musique douce, je prépare tout 🛁" },
+  { type: "SCRATCH", title: "Bon pour une sortie resto", message: "Un restaurant de ton choix, c'est moi qui invite 🍽️" },
+  { type: "SCRATCH", title: "Bon pour une soirée cinéma maison", message: "Projecteur, couverture et snacks : tu choisis le film 🎬" },
+  { type: "SCRATCH", title: "Bon pour un câlin de 10 minutes", message: "Chronométré, sans interruption, sans téléphone 🤗" },
+  { type: "SCRATCH", title: "Bon pour une chanson dédiée", message: "Une chanson choisie rien que pour toi, chantée (faux) en direct 🎶" },
+  { type: "SCRATCH", title: "Bon pour une lettre d'amour", message: "Une vraie lettre manuscrite, à relire quand tu veux ✉️" },
+  { type: "SCRATCH", title: "Bon pour un petit achat plaisir", message: "Je t'offre un petit objet de ton choix, jusqu'à un budget qu'on fixera 🛍️" },
+  { type: "SCRATCH", title: "Bon pour un jour de pouvoir absolu", message: "Pendant 24 h, tes envies sont des ordres (dans la limite du raisonnable) 👑" },
+  { type: "SCRATCH", title: "Bon pour un cours improvisé", message: "On teste ensemble une activité nouvelle : cuisine, danse, poterie… 🎨" },
+  { type: "SCRATCH", title: "Bon pour une surprise au réveil", message: "Quelque chose t'attendra à ton réveil, ne pose pas de questions 🎁" },
+  { type: "SCRATCH", title: "Bon pour une soirée sans écrans", message: "On se retrouve, on discute, on rit, rien d'autre 💬" },
+  { type: "SCRATCH", title: "Bon pour un gâteau maison", message: "Un gâteau préparé avec amour (et un peu de farine partout) 🎂" },
+  { type: "SCRATCH", title: "Bon pour une escapade d'une journée", message: "Je t'emmène quelque part, destination surprise 🚗" },
+  { type: "SCRATCH", title: "Bon pour un coucher de soleil", message: "On regarde le coucher de soleil ensemble, thé chaud en main 🌅" },
+  { type: "SCRATCH", title: "Bon pour un compliment par jour", message: "Pendant une semaine, un compliment sincère chaque jour 💛" },
+  { type: "SCRATCH", title: "Bon pour une danse", message: "Un slow dans le salon, lumières éteintes, guirlandes allumées 💃" },
+  { type: "SCRATCH", title: "Bon pour un massage du dos", message: "Un vrai massage du dos, avec la musique que tu aimes 💆" },
+  { type: "SCRATCH", title: "Bon pour un brunch", message: "Brunch maison ou en ville, tu choisis 🥞" },
+  { type: "SCRATCH", title: "Bon pour une nuit sous les étoiles", message: "On regarde les étoiles, couverture et chocolat chaud ✨" },
+  { type: "SCRATCH", title: "Bon pour une marche au marché de Noël", message: "Vin chaud, churros et décorations : on flâne ensemble 🎄" },
+  { type: "SCRATCH", title: "Bon pour un défi à deux", message: "Un petit défi rigolo : le perdant paie le prochain café 😎" },
+  { type: "SCRATCH", title: "Bon pour un film de ton choix", message: "Aucun veto de ma part, même pour le 12ᵉ film de Noël 🎅" },
+  { type: "SCRATCH", title: "Bon pour un album photo", message: "Je compose un petit album de nos plus beaux moments 📖" },
+  { type: "SCRATCH", title: "Bon pour une soirée fondue", message: "Fromage fondu et bons moments en perspective 🧀" },
+  { type: "SCRATCH", title: "Bon pour une promesse tenue", message: "Un truc que tu me demandes depuis longtemps : c'est le moment ✅" },
+  { type: "SCRATCH", title: "Bon pour un tour de manège", message: "On retombe en enfance : fête foraine, barbe à papa incluse 🎠" },
+  { type: "SCRATCH", title: "Bon pour une soirée café-livre", message: "Chacun son livre, chacun son café, ensemble sur le canapé 📚" },
+  { type: "SCRATCH", title: "Bon pour une patinoire", message: "On teste la glisse ensemble (je tiens la rampe, promis) ⛸️" },
+  { type: "SCRATCH", title: "Bon pour un massage des mains", message: "Crème, douceur et petites attentions pour tes mains 🤲" },
+  { type: "SCRATCH", title: "Bon pour une nuit à l'hôtel", message: "Une nuit rien qu'à nous deux, réservation en cours 🏨" },
+  { type: "SCRATCH", title: "Bon pour un apéro dînatoire", message: "Petits plats, boissons et musique, à ta convenance 🥂" },
+  { type: "SCRATCH", title: "Bon pour un « oui » à tout", message: "Pendant une soirée, je dis oui à tout (ou presque) 😇" },
+  { type: "SCRATCH", title: "Bon pour un vœu exaucé", message: "Un vœu raisonnable, exaucé dans l'année. Choisis bien ! 🌟" },
+
   // --- Mots doux (extra) ---
   { type: "NOTE", title: "Ce que je préfère", message: "Ce que je préfère dans une journée, c'est le moment où je te retrouve." },
   { type: "NOTE", title: "Merci pour tout", message: "Merci pour les petites attentions que tu crois invisibles. Moi, je les vois toutes." },
@@ -128,6 +169,10 @@ export function randomIdea(type?: BoxType, avoidTitle?: string): Idea {
   const list = filtered.length ? filtered : pool;
   return list[Math.floor(Math.random() * list.length)];
 }
+
+/** Clé de comparaison (titre sans accents/casse/ponctuation) pour repérer les bons déjà utilisés. */
+export const ideaKey = (title: string | null | undefined) =>
+  (title ?? "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, " ").trim();
 
 /** 24 idées variées pour pré-remplir un brouillon. */
 export function defaultDraftIdeas(): Idea[] {

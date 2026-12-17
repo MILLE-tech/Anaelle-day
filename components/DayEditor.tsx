@@ -3,7 +3,7 @@ import { useState } from "react";
 import { motion } from "framer-motion";
 import { ChevronLeft, ChevronRight, ImagePlus, Plus, Shuffle, Trash2, X } from "lucide-react";
 import { api } from "@/lib/client";
-import { randomIdea } from "@/lib/ideas";
+import { IDEAS_BY_TYPE, ideaKey, randomIdea } from "@/lib/ideas";
 import { BOX_TYPES, TYPE_LABELS, type BoxItem, type BoxType, type DayBoxDTO } from "@/lib/types";
 import { TypeIcon } from "./TypeIcon";
 import VoiceRecorder from "./VoiceRecorder";
@@ -80,12 +80,14 @@ interface Props {
   slug: string;
   token: string;
   box: DayBoxDTO;
+  /** toutes les cases (pour repérer les bons à gratter déjà utilisés ailleurs) */
+  allBoxes: DayBoxDTO[];
   onClose: () => void;
   onSaved: (b: DayBoxDTO) => void;
   onNavigate: (day: number) => void;
 }
 
-export default function DayEditor({ slug, token, box, onClose, onSaved, onNavigate }: Props) {
+export default function DayEditor({ slug, token, box, allBoxes, onClose, onSaved, onNavigate }: Props) {
   const [slots, setSlots] = useState<[Slot, Slot | null]>([toSlot(box), box.second ? toSlot(box.second) : null]);
   const [active, setActive] = useState<0 | 1>(0);
   const [busy, setBusy] = useState(false);
@@ -101,8 +103,23 @@ export default function DayEditor({ slug, token, box, onClose, onSaved, onNaviga
 
   const { type, title, message, photoUrl, voiceUrl, musicLink } = slot;
 
+  const [showScratch, setShowScratch] = useState(false);
+  // titre de bon → numéro de la première autre case qui l'utilise
+  const usedElsewhere = new Map<string, number>();
+  for (const b of allBoxes) {
+    if (b.dayNumber === box.dayNumber) continue;
+    for (const it of [b, b.second]) if (it && it.type === "SCRATCH" && it.title) usedElsewhere.set(ideaKey(it.title), b.dayNumber);
+  }
+  const scratchIdeas = IDEAS_BY_TYPE("SCRATCH");
+  const usedCount = scratchIdeas.filter((i) => usedElsewhere.has(ideaKey(i.title))).length;
+  const currentUsedIn = type === "SCRATCH" ? usedElsewhere.get(ideaKey(title)) : undefined;
+
   const pickIdea = () => {
-    const idea = randomIdea(type, lastIdea);
+    let idea = randomIdea(type, lastIdea);
+    if (type === "SCRATCH") {
+      const free = scratchIdeas.filter((i) => !usedElsewhere.has(ideaKey(i.title)) && `${i.title}|${i.message}` !== lastIdea);
+      if (free.length) idea = free[Math.floor(Math.random() * free.length)];
+    }
     setLastIdea(`${idea.title}|${idea.message}`);
     update({ title: idea.title, message: idea.message });
     setScratchKey((k) => k + 1);
@@ -246,6 +263,45 @@ export default function DayEditor({ slug, token, box, onClose, onSaved, onNaviga
             <button onClick={pickIdea} className="btn btn-ghost w-full border-dashed text-fir">
               <Shuffle size={16} /> Idée aléatoire
             </button>
+
+            {type === "SCRATCH" && (
+              <div className="rounded-2xl border border-line bg-white p-3">
+                <button onClick={() => setShowScratch((v) => !v)} className="flex w-full items-center justify-between text-left text-sm font-semibold">
+                  <span>🎟️ Propositions à gratter</span>
+                  <span className="text-xs font-medium text-ink/60">
+                    {scratchIdeas.length} au total · <span className="text-terracotta">{usedCount} utilisées</span> · {scratchIdeas.length - usedCount} restantes
+                  </span>
+                </button>
+                {showScratch && (
+                  <ul className="mt-2 max-h-56 space-y-1 overflow-y-auto pr-1">
+                    {scratchIdeas.map((i) => {
+                      const used = usedElsewhere.get(ideaKey(i.title));
+                      return (
+                        <li key={i.title}>
+                          <button
+                            onClick={() => {
+                              update({ title: i.title, message: i.message });
+                              setScratchKey((k) => k + 1);
+                            }}
+                            className={`flex w-full items-center justify-between gap-2 rounded-xl border px-2.5 py-1.5 text-left text-xs ${
+                              used ? "border-red-300 bg-red-50 text-red-700" : "border-line bg-paper text-ink hover:bg-gold-soft"
+                            }`}
+                          >
+                            <span>{i.title}</span>
+                            {used && <span className="shrink-0 font-bold">⚠️ déjà en case {used}</span>}
+                          </button>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                )}
+              </div>
+            )}
+            {currentUsedIn && (
+              <p className="rounded-xl border border-red-300 bg-red-50 p-2 text-xs font-semibold text-red-700">
+                ⚠️ Ce bon est déjà utilisé dans la case {currentUsedIn}.
+              </p>
+            )}
 
             <label className="block text-xs font-semibold text-ink/60">
               {type === "SCRATCH" ? "Nom du bon" : "Titre / question"}

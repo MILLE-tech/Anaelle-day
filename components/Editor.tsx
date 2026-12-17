@@ -291,6 +291,7 @@ export default function Editor({ slug, tokenParam }: { slug: string; tokenParam:
             slug={slug}
             token={token}
             box={editingBox}
+            allBoxes={cal.days}
             onClose={() => setEditing(null)}
             onSaved={(b) => {
               setCal((c) => (c ? { ...c, days: c.days.map((d) => (d.dayNumber === b.dayNumber ? b : d)) } : c));
