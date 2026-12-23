@@ -103,6 +103,9 @@ model VaultExo {
   prompt     String   @default("")
   answers    String   @default("")
   hint       String   @default("")
+  // TEXT | CROSSWORD | ARROWS | WORDSEARCH ; data = grille (JSON) sans la solution
+  kind       String   @default("TEXT")
+  data       String   @default("")
 
   @@unique([calendarId, position])
 }

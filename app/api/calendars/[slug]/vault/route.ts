@@ -15,7 +15,7 @@ export async function GET(req: Request, { params }: { params: { slug: string } }
     word: cal.vaultWord,
     bonusNeedsWord: cal.bonusNeedsWord,
     solved: cal.vaultSolved.split(",").filter(Boolean).length,
-    exos: [...cal.vaultExos].sort((a, b) => a.position - b.position).map((e) => ({ prompt: e.prompt, answers: e.answers, hint: e.hint })),
+    exos: [...cal.vaultExos].sort((a, b) => a.position - b.position).map((e) => ({ prompt: e.prompt, answers: e.answers, hint: e.hint, kind: e.kind, data: e.data })),
     letters: letters(cal.vaultWord),
   });
 }
@@ -34,7 +34,7 @@ export async function PUT(req: Request, { params }: { params: { slug: string } }
   if (typeof body.bonusNeedsWord === "boolean") data.bonusNeedsWord = body.bonusNeedsWord;
   if (Array.isArray(body.exos)) {
     const exos = body.exos.slice(0, 40).map((x: Record<string, unknown>, i: number) => ({
-      position: i + 1, prompt: s(x.prompt, 800), answers: s(x.answers, 300), hint: s(x.hint, 300), calendarId: cal.id,
+      position: i + 1, prompt: s(x.prompt, 1200), answers: s(x.answers, 300), hint: s(x.hint, 300), kind: ["TEXT", "CROSSWORD", "ARROWS", "WORDSEARCH"].includes(x.kind as string) ? (x.kind as string) : "TEXT", data: s(x.data, 20000), calendarId: cal.id,
     }));
     await prisma.$transaction([
       prisma.vaultExo.deleteMany({ where: { calendarId: cal.id } }),

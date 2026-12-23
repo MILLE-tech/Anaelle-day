@@ -3,8 +3,9 @@ import { useEffect, useState } from "react";
 import { api } from "@/lib/client";
 import { letters } from "@/lib/vault";
 import type { DayBoxDTO } from "@/lib/types";
+import { DEFAULT_VAULT_EXOS, DEFAULT_VAULT_WORD } from "@/lib/vaultDefaults";
 
-interface Exo { prompt: string; answers: string; hint: string }
+interface Exo { prompt: string; answers: string; hint: string; kind: string; data: string }
 interface Cfg { enabled: boolean; password: string; word: string; bonusNeedsWord: boolean; solved: number; exos: Exo[] }
 
 const RIDDLE_TITLE = "La devinette de la veille";
@@ -32,7 +33,7 @@ export default function VaultEditor({ slug, token, box24, onBox24, onToast }: { 
   const setWord = (word: string) => {
     const n = letters(word).length;
     const exos = cfg.exos.slice(0, n);
-    while (exos.length < n) exos.push({ prompt: "", answers: "", hint: "" });
+    while (exos.length < n) exos.push({ prompt: "", answers: "", hint: "", kind: "TEXT", data: "" });
     set({ word, exos });
   };
   const setExo = (i: number, patch: Partial<Exo>) => set({ exos: cfg.exos.map((e, j) => (j === i ? { ...e, ...patch } : e)) });
@@ -62,6 +63,11 @@ export default function VaultEditor({ slug, token, box24, onBox24, onToast }: { 
       onToast((e as Error).message);
     }
   };
+  const loadDefaults = () => {
+    if (cfg.exos.some((e) => e.prompt) && !confirm("Remplacer les exercices actuels par les 6 exercices proposés ?")) return;
+    set({ word: DEFAULT_VAULT_WORD, exos: DEFAULT_VAULT_EXOS.map((e) => ({ ...e })), password: cfg.password || "couronne" });
+    onToast("6 exercices chargés (mot final : minuit) — pense à enregistrer");
+  };
   const copyLink = async () => {
     await navigator.clipboard?.writeText(`${location.origin}/secret/${slug}`).catch(() => undefined);
     onToast("Lien du portail copié");
@@ -90,10 +96,23 @@ export default function VaultEditor({ slug, token, box24, onBox24, onToast }: { 
             <input className="input mt-1 text-base font-normal text-ink" value={cfg.word} maxLength={40} onChange={(e) => setWord(e.target.value)} />
             <span className="mt-1 block font-normal text-ink/50">{L.length} lettre(s) = {L.length} exercice(s).</span>
           </label>
+          <button className="btn btn-ghost !px-3 !py-1.5 !text-xs" onClick={loadDefaults}>✨ Charger les 6 exercices (maths, mots croisés, fléchés, charade, rébus, mots mêlés)</button>
           {cfg.exos.map((e, i) => (
             <div key={i} className="space-y-2 rounded-2xl border border-line bg-white p-3">
               <p className="text-xs font-semibold">Exercice {i + 1} → donne la lettre <span className="rounded bg-gold px-1.5 text-ink">{L[i]}</span></p>
-              <textarea className="input text-sm" rows={2} placeholder="Énoncé de l'exercice" value={e.prompt} onChange={(ev) => setExo(i, { prompt: ev.target.value })} />
+              <select className="input text-sm" value={e.kind} onChange={(ev) => setExo(i, { kind: ev.target.value })}>
+                <option value="TEXT">Texte (maths, charade, rébus, devinette…)</option>
+                <option value="CROSSWORD">Mots croisés (grille)</option>
+                <option value="ARROWS">Mots fléchés (grille)</option>
+                <option value="WORDSEARCH">Mots mêlés (grille)</option>
+              </select>
+              <textarea className="input text-sm" rows={3} placeholder="Énoncé de l'exercice" value={e.prompt} onChange={(ev) => setExo(i, { prompt: ev.target.value })} />
+              {e.kind !== "TEXT" && (
+                <details className="text-xs">
+                  <summary className="cursor-pointer font-semibold text-ink/60">Grille (JSON — avancé)</summary>
+                  <textarea className="input mt-1 font-mono text-[11px]" rows={6} value={e.data} onChange={(ev) => setExo(i, { data: ev.target.value })} />
+                </details>
+              )}
               <input className="input text-sm" placeholder="Réponse(s) acceptée(s), séparées par |" value={e.answers} onChange={(ev) => setExo(i, { answers: ev.target.value })} />
               <input className="input text-sm" placeholder="Indice (facultatif)" value={e.hint} onChange={(ev) => setExo(i, { hint: ev.target.value })} />
             </div>

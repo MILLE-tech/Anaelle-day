@@ -6,6 +6,7 @@ import { KeyRound, Lock } from "lucide-react";
 import { api } from "@/lib/client";
 import type { VaultView } from "@/lib/vault";
 import FallingItems from "./FallingItems";
+import { LetterGrid, WordSearch } from "./VaultGrids";
 
 type Ans = Record<string, string>;
 
@@ -87,8 +88,12 @@ export default function VaultGame({ slug }: { slug: string }) {
                     <p className="mt-2 text-sm">Lettre obtenue : <strong className="text-2xl text-fir">{e.letter}</strong></p>
                   ) : (
                     <>
+                      {(e.kind === "CROSSWORD" || e.kind === "ARROWS") && (
+                        <LetterGrid raw={e.data} onKey={(w) => setAnswers((a) => ({ ...a, [e.id]: w }))} />
+                      )}
+                      {e.kind === "WORDSEARCH" && <WordSearch raw={e.data} />}
                       <div className="mt-2 flex gap-2">
-                        <input value={answers[e.id] ?? ""} onChange={(ev) => setAnswers((a) => ({ ...a, [e.id]: ev.target.value }))} onKeyDown={(ev) => ev.key === "Enter" && answer(e.id)} placeholder="Ta réponse…" className="input flex-1" />
+                        <input value={answers[e.id] ?? ""} onChange={(ev) => setAnswers((a) => ({ ...a, [e.id]: ev.target.value }))} onKeyDown={(ev) => ev.key === "Enter" && answer(e.id)} placeholder={e.kind === "TEXT" ? "Ta réponse…" : "Le mot à trouver…"} className="input flex-1" />
                         <button onClick={() => answer(e.id)} className="btn btn-primary">OK</button>
                       </div>
                       {msgs[e.id] && <p className="mt-1 text-sm">{msgs[e.id]}</p>}

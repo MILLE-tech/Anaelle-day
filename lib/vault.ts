@@ -24,7 +24,7 @@ export interface VaultView {
   total: number;
   solved: number;
   /** exercices dans le désordre ; la lettre n'est révélée qu'une fois résolu */
-  exos: { id: string; prompt: string; hint: string; solved: boolean; letter: string | null }[];
+  exos: { id: string; prompt: string; hint: string; kind: string; data: string; solved: boolean; letter: string | null }[];
   finalOk: boolean;
 }
 
@@ -35,7 +35,7 @@ export function vaultView(cal: Calendar & { vaultExos: VaultExo[] }): VaultView 
   const exos = shuffledIds(cal.slug, cal.vaultExos).map((e) => {
     const done = solvedSet.has(e.id);
     const idx = sorted.findIndex((x) => x.id === e.id);
-    return { id: e.id, prompt: e.prompt, hint: e.hint, solved: done, letter: done ? L[idx] ?? "?" : null };
+    return { id: e.id, prompt: e.prompt, hint: e.hint, kind: e.kind, data: e.data, solved: done, letter: done ? L[idx] ?? "?" : null };
   });
   return { total: exos.length, solved: exos.filter((e) => e.solved).length, exos, finalOk: cal.vaultFinalOk };
 }
