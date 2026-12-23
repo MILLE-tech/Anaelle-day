@@ -9,9 +9,11 @@ interface Cfg { enabled: boolean; password: string; word: string; bonusNeedsWord
 
 const RIDDLE_TITLE = "La devinette de la veille";
 const RIDDLE =
-  "Je suis né avant ton premier cri et pourtant tu ne m'as jamais vu. Je n'ai ni mains ni pieds, mais on me croit toujours sur le point de sonner. " +
-  "Chaque jour, je coupe ce qui reste en deux : hier d'un côté, demain de l'autre. Cendrillon me redoute, le Père Noël me guette et les réveillons me célèbrent. " +
-  "Mon nom commence par la moitié de « minimum » et finit comme « nuit ». Quel est ce mot ? (c'est ton mot de passe)";
+  "Je n'ai pas de tête, et pourtant on me pose dessus. Je n'ai pas de royaume, et pourtant c'est moi qui fais les rois et les reines. " +
+  "On me fabrique en or, en fleurs, en carton ou en papier doré, et un jour de janvier on me cache même dans une galette. " +
+  "Je suis un cercle sans fin que beaucoup convoitent, mais qui pèse lourd à porter. " +
+  "Mon nom commence par ce qui relie ta tête à tes épaules, contient « rond » auquel on aurait retiré sa dernière lettre, et se termine comme « reine ». " +
+  "Quel est ce mot ? (c'est ton mot de passe)";
 
 export default function VaultEditor({ slug, token, box24, onBox24, onToast }: { slug: string; token: string; box24?: DayBoxDTO; onBox24: (b: DayBoxDTO) => void; onToast: (m: string) => void }) {
   const [cfg, setCfg] = useState<Cfg | null>(null);
@@ -46,7 +48,7 @@ export default function VaultEditor({ slug, token, box24, onBox24, onToast }: { 
   };
   const putRiddle = async () => {
     if (!box24) return;
-    if (!confirm("Remplacer le contenu 1 de la case 24 par la devinette (mot de passe d'exemple : minuit) ?")) return;
+    if (!confirm("Remplacer le contenu 1 de la case 24 par la devinette (mot de passe : couronne) ?")) return;
     try {
       const saved = await api<DayBoxDTO>(`/api/calendars/${slug}/days/24`, {
         method: "PUT",
@@ -54,8 +56,8 @@ export default function VaultEditor({ slug, token, box24, onBox24, onToast }: { 
         body: JSON.stringify({ type: "NOTE", title: RIDDLE_TITLE, message: RIDDLE, mediaUrl: null, musicLink: null, ...(box24.second ? { second: box24.second } : {}) }),
       });
       onBox24(saved);
-      set({ password: "minuit" });
-      onToast("Devinette placée dans la case 24 · mot de passe : « minuit » (modifiable) — pense à enregistrer");
+      set({ password: "couronne" });
+      onToast("Devinette placée dans la case 24 · mot de passe : « couronne » — pense à enregistrer");
     } catch (e) {
       onToast((e as Error).message);
     }
