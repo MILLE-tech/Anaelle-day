@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Accès sécurisé 🔐</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#fff;
+    background:radial-gradient(1200px 500px at 50% -10%,rgba(255,255,255,.12),transparent 60%),linear-gradient(180deg,#14492F,#0F3A25 55%,#0B2E1D)}
+  main{position:relative;z-index:2;max-width:440px;margin:0 auto;padding:32px 16px 64px}
+  h1{font-family:Georgia,serif;font-weight:600;text-align:center;margin:8px 0}
+  .card{background:rgba(255,255,255,.1);backdrop-filter:blur(6px);border-radius:24px;padding:24px;text-align:center}
+  .paper{background:#FAF7F2;color:#1E1B18;border-radius:18px;padding:16px;margin-top:12px;text-align:left;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+  .lab{font-size:11px;letter-spacing:.15em;text-transform:uppercase;font-weight:700;color:#C84B31}
+  .q{font-family:Georgia,serif;font-size:19px;line-height:1.35;margin:6px 0;white-space:pre-wrap}
+  input{width:100%;padding:12px 14px;font-size:16px;border-radius:14px;border:1px solid #E8E0D5;background:#fff;color:#1E1B18}
+  .row{display:flex;gap:8px;margin-top:8px}.row input{flex:1}
+  button{cursor:pointer;border:0;border-radius:14px;padding:12px 18px;font-size:15px;font-weight:700;background:#C84B31;color:#fff}
+  button:disabled{opacity:.5}
+  .full{width:100%;margin-top:12px}
+  .gold{color:#F5D98B}.msg{font-size:14px;margin-top:6px}
+  .letters{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:16px 0 4px}
+  .l{width:44px;height:44px;border-radius:12px;border:2px solid rgba(255,255,255,.3);display:flex;align-items:center;justify-content:center;
+    font-family:Georgia,serif;font-size:22px;font-weight:700;color:rgba(255,255,255,.45)}
+  .l.on{background:#F5D98B;border-color:#F5D98B;color:#14492F;animation:pop .4s}
+  @keyframes pop{50%{transform:scale(1.3)}}
+  .small{font-size:12px;text-align:center;color:rgba(255,255,255,.75)}
+  details{font-size:14px;color:#555;margin-top:6px}summary{cursor:pointer}
+  .snow{position:fixed;inset:0;pointer-events:none;z-index:1;overflow:hidden}
+  .snow span{position:absolute;top:-10vh;animation:fall linear infinite}
+  @keyframes fall{to{transform:translate3d(var(--s),115vh,0) rotate(360deg)}}
+  @media (prefers-reduced-motion:reduce){.snow{display:none}}
+  a{color:#F5D98B}
+</style>
+</head>
+<body>
+<div class="snow" id="snow" aria-hidden="true"></div>
+<main id="app"></main>
+<script src="config.js"></script>
+<script>
+const C = window.PORTAL_CONFIG, BASE = C.API_BASE.replace(/\/$/, "") + "/api/calendars/" + C.SLUG + "/vault";
+const app = document.getElementById("app");
+let pass = "", view = null;
+
+// neige / décorations
+const sn = document.getElementById("snow");
+["❄️","❅","🎄","⭐","❆","🔔","❄️","🦌","❅","🍪"].concat(["❄️","❆","❅","⭐","🎄","❄️"]).forEach((e,i)=>{
+  const s=document.createElement("span");s.textContent=e;
+  s.style.cssText=`left:${Math.random()*100}%;font-size:${14+Math.random()*18}px;animation-duration:${9+Math.random()*12}s;animation-delay:-${Math.random()*20}s;--s:${(Math.random()-.5)*80}px;opacity:.85`;
+  sn.appendChild(s);
+});
+
+async function call(path, body){
+  const r = await fetch(BASE + path, {method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
+  const d = await r.json().catch(()=>({}));
+  if(!r.ok) throw new Error(d.error || "Erreur");
+  return d;
+}
+const esc = s => String(s).replace(/[&<>"]/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+function renderLogin(err){
+  app.innerHTML = `<form id="f" class="card" style="margin-top:64px">
+    <div style="font-size:40px">🔒</div><h1>Accès sécurisé</h1>
+    <p style="opacity:.8;font-size:14px">Entre le mot de passe pour continuer.</p>
+    <input id="p" type="password" autocomplete="off" placeholder="Mot de passe" style="text-align:center;margin-top:12px">
+    ${err?`<p class="msg gold">${esc(err)}</p>`:""}
+    <button class="full">🔑 Entrer</button></form>`;
+  document.getElementById("f").onsubmit = async e => {
+    e.preventDefault(); pass = document.getElementById("p").value;
+    try { view = await call("/enter",{password:pass}); renderGame(); } catch(x){ renderLogin(x.message); }
+  };
+}
+
+const msgs = {}, answers = {};
+function renderGame(finalMsg){
+  const v = view;
+  const letters = v.exos.map((e,i)=>`<div class="l ${e.letter?"on":""}">${e.letter||i+1}</div>`).join("");
+  const exos = v.exos.map((e,i)=>`<section class="paper">
+      <div class="lab">Exercice ${i+1}${e.solved?" — ✅ résolu":""}</div>
+      <div class="q">${esc(e.prompt)}</div>
+      ${e.solved?`<p>Lettre obtenue : <b style="font-size:26px;color:#2D4739">${esc(e.letter)}</b></p>`:`
+        <div class="row"><input data-id="${e.id}" value="${esc(answers[e.id]||"")}" placeholder="Ta réponse…"><button data-ok="${e.id}">OK</button></div>
+        <div class="msg">${esc(msgs[e.id]||"")}</div>
+        ${e.hint?`<details><summary>💡 Indice</summary>${esc(e.hint)}</details>`:""}`}
+    </section>`).join("");
+  let fin = "";
+  if (v.total>0 && v.solved===v.total) {
+    fin = v.finalOk
+      ? `<div class="card" style="margin-top:20px"><div style="font-size:48px">🎉</div><h1>Bravo, c'est le bon mot !</h1>
+         <p style="font-size:14px;opacity:.9">Garde-le précieusement : il te servira à ouvrir la dernière surprise, le cœur, le moment venu 💝</p>
+         ${C.CALENDAR_URL?`<p><a href="${esc(C.CALENDAR_URL)}">Retour au calendrier →</a></p>`:""}</div>`
+      : `<form id="ff" class="card" style="margin-top:20px"><h1 style="font-size:20px">Remets les lettres dans l'ordre</h1>
+         <input id="w" placeholder="Le mot mystère" style="text-align:center;margin-top:10px">
+         ${finalMsg?`<p class="msg gold">${esc(finalMsg)}</p>`:""}<button class="full">Valider le mot</button></form>`;
+  }
+  app.innerHTML = `<h1>🔐 Le coffre secret</h1>
+    <p class="small">Résous chaque exercice : il te donne une lettre. Les lettres sont dans le désordre… à toi de retrouver le mot !</p>
+    <div class="letters">${letters}</div><p class="small">${v.solved} / ${v.total} lettres trouvées</p>${exos}${fin}`;
+  app.querySelectorAll("input[data-id]").forEach(i=>{
+    i.oninput=()=>answers[i.dataset.id]=i.value;
+    i.onkeydown=e=>{ if(e.key==="Enter") submit(i.dataset.id); };
+  });
+  app.querySelectorAll("button[data-ok]").forEach(b=>b.onclick=()=>submit(b.dataset.ok));
+  const ff=document.getElementById("ff");
+  if(ff) ff.onsubmit=async e=>{ e.preventDefault();
+    try{ const r=await call("/final",{password:pass,word:document.getElementById("w").value}); view=r;
+      renderGame(r.correct?null:(r.message||"Ce n'est pas le bon mot… remets les lettres dans l'ordre 🔤"));
+    }catch(x){ renderGame(x.message); } };
+}
+async function submit(id){
+  try{ const r=await call("/answer",{password:pass,id,answer:answers[id]||""}); view=r; msgs[id]=r.correct?"✅ Bonne réponse !":"❌ Raté, réfléchis encore…"; }
+  catch(x){ msgs[id]=x.message; }
+  renderGame();
+}
+renderLogin();
+</script>
+</body>
+</html>
