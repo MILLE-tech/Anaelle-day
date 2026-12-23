@@ -44,6 +44,8 @@ export interface BonusDTO {
   enabled: boolean;
   opensAt: string; // ISO
   unlocked: boolean;
+  /** il faut aussi taper un mot pour l'ouvrir */
+  needsWord: boolean;
   opened: boolean;
   title: string | null;
   message: string | null;

@@ -49,12 +49,13 @@ export function serializeCalendar(cal: Calendar & { days: DayBox[] }, opts: View
         enabled: true,
         opensAt: bonusOpensAt(cal).toISOString(),
         unlocked,
+        needsWord: cal.bonusNeedsWord,
         opened: cal.bonusOpened,
-        title: unlocked || editorMode2 ? cal.bonusTitle : null,
-        message: unlocked || editorMode2 ? cal.bonusMessage : null,
+        title: (unlocked && (!cal.bonusNeedsWord || opts.preview)) || editorMode2 ? cal.bonusTitle : null,
+        message: (unlocked && (!cal.bonusNeedsWord || opts.preview)) || editorMode2 ? cal.bonusMessage : null,
       }
     : editorMode2
-      ? { enabled: false, opensAt: bonusOpensAt(cal).toISOString(), unlocked: false, opened: false, title: cal.bonusTitle, message: cal.bonusMessage }
+      ? { enabled: false, opensAt: bonusOpensAt(cal).toISOString(), unlocked: false, needsWord: cal.bonusNeedsWord, opened: false, title: cal.bonusTitle, message: cal.bonusMessage }
       : null;
 
   const next = simulated || (opts.preview && opts.isOwner) || editorMode ? null : nextUnlock(cal.timezone, cal.createdAt);

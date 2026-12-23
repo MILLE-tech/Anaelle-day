@@ -1,0 +1,123 @@
+"use client";
+import { useEffect, useState } from "react";
+import { api } from "@/lib/client";
+import { letters } from "@/lib/vault";
+import type { DayBoxDTO } from "@/lib/types";
+
+interface Exo { prompt: string; answers: string; hint: string }
+interface Cfg { enabled: boolean; password: string; word: string; bonusNeedsWord: boolean; solved: number; exos: Exo[] }
+
+const RIDDLE_TITLE = "La devinette de la veille";
+const RIDDLE =
+  "Je suis né avant ton premier cri et pourtant tu ne m'as jamais vu. Je n'ai ni mains ni pieds, mais on me croit toujours sur le point de sonner. " +
+  "Chaque jour, je coupe ce qui reste en deux : hier d'un côté, demain de l'autre. Cendrillon me redoute, le Père Noël me guette et les réveillons me célèbrent. " +
+  "Mon nom commence par la moitié de « minimum » et finit comme « nuit ». Quel est ce mot ? (c'est ton mot de passe)";
+
+export default function VaultEditor({ slug, token, box24, onBox24, onToast }: { slug: string; token: string; box24?: DayBoxDTO; onBox24: (b: DayBoxDTO) => void; onToast: (m: string) => void }) {
+  const [cfg, setCfg] = useState<Cfg | null>(null);
+  const [dirty, setDirty] = useState(false);
+  const url = `/api/calendars/${slug}/vault`;
+  useEffect(() => {
+    api<Cfg>(url, { token }).then(setCfg, () => undefined);
+  }, [url, token]);
+  if (!cfg) return null;
+
+  const L = letters(cfg.word);
+  const set = (patch: Partial<Cfg>) => {
+    setCfg({ ...cfg, ...patch });
+    setDirty(true);
+  };
+  const setWord = (word: string) => {
+    const n = letters(word).length;
+    const exos = cfg.exos.slice(0, n);
+    while (exos.length < n) exos.push({ prompt: "", answers: "", hint: "" });
+    set({ word, exos });
+  };
+  const setExo = (i: number, patch: Partial<Exo>) => set({ exos: cfg.exos.map((e, j) => (j === i ? { ...e, ...patch } : e)) });
+
+  const save = async () => {
+    try {
+      await api(url, { method: "PUT", token, body: JSON.stringify({ enabled: cfg.enabled, password: cfg.password, word: cfg.word, bonusNeedsWord: cfg.bonusNeedsWord, exos: cfg.exos }) });
+      setDirty(false);
+      onToast("Portail secret enregistré ✓");
+    } catch (e) {
+      onToast((e as Error).message);
+    }
+  };
+  const putRiddle = async () => {
+    if (!box24) return;
+    if (!confirm("Remplacer le contenu 1 de la case 24 par la devinette (mot de passe d'exemple : minuit) ?")) return;
+    try {
+      const saved = await api<DayBoxDTO>(`/api/calendars/${slug}/days/24`, {
+        method: "PUT",
+        token,
+        body: JSON.stringify({ type: "NOTE", title: RIDDLE_TITLE, message: RIDDLE, mediaUrl: null, musicLink: null, ...(box24.second ? { second: box24.second } : {}) }),
+      });
+      onBox24(saved);
+      set({ password: "minuit" });
+      onToast("Devinette placée dans la case 24 · mot de passe : « minuit » (modifiable) — pense à enregistrer");
+    } catch (e) {
+      onToast((e as Error).message);
+    }
+  };
+  const copyLink = async () => {
+    await navigator.clipboard?.writeText(`${location.origin}/secret/${slug}`).catch(() => undefined);
+    onToast("Lien du portail copié");
+  };
+
+  return (
+    <section className="card mt-3 space-y-3 p-4">
+      <label className="flex items-center justify-between text-sm font-semibold">
+        <span>🔐 Portail secret (mot de passe + exercices)</span>
+        <input type="checkbox" className="h-5 w-5 accent-[#C84B31]" checked={cfg.enabled} onChange={(e) => set({ enabled: e.target.checked })} />
+      </label>
+      {cfg.enabled && (
+        <>
+          <p className="text-xs text-ink/60">
+            Case 24 → devinette → mot de passe du portail → un exercice par lettre du mot final (affichés dans le désordre) → le mot final ouvre la case bonus. Rien de secret n&apos;est envoyé avant la bonne réponse.
+          </p>
+          {box24 && (
+            <button onClick={putRiddle} className="btn btn-ghost !px-3 !py-1.5 !text-xs">Mettre une devinette dans la case 24 (contenu 1)</button>
+          )}
+          <label className="block text-xs font-semibold text-ink/60">
+            Mot de passe d&apos;entrée (réponse de la devinette)
+            <input className="input mt-1 text-base font-normal text-ink" value={cfg.password} maxLength={60} onChange={(e) => set({ password: e.target.value })} />
+          </label>
+          <label className="block text-xs font-semibold text-ink/60">
+            Mot final à reconstituer (une lettre par exercice)
+            <input className="input mt-1 text-base font-normal text-ink" value={cfg.word} maxLength={40} onChange={(e) => setWord(e.target.value)} />
+            <span className="mt-1 block font-normal text-ink/50">{L.length} lettre(s) = {L.length} exercice(s).</span>
+          </label>
+          {cfg.exos.map((e, i) => (
+            <div key={i} className="space-y-2 rounded-2xl border border-line bg-white p-3">
+              <p className="text-xs font-semibold">Exercice {i + 1} → donne la lettre <span className="rounded bg-gold px-1.5 text-ink">{L[i]}</span></p>
+              <textarea className="input text-sm" rows={2} placeholder="Énoncé de l'exercice" value={e.prompt} onChange={(ev) => setExo(i, { prompt: ev.target.value })} />
+              <input className="input text-sm" placeholder="Réponse(s) acceptée(s), séparées par |" value={e.answers} onChange={(ev) => setExo(i, { answers: ev.target.value })} />
+              <input className="input text-sm" placeholder="Indice (facultatif)" value={e.hint} onChange={(ev) => setExo(i, { hint: ev.target.value })} />
+            </div>
+          ))}
+          <label className="flex items-center gap-2 text-xs font-semibold">
+            <input type="checkbox" checked={cfg.bonusNeedsWord} onChange={(e) => set({ bonusNeedsWord: e.target.checked })} />
+            Le mot final est aussi demandé pour ouvrir la case bonus
+          </label>
+          <div className="flex flex-wrap gap-2">
+            <button className="btn btn-ghost !px-3 !py-1.5 !text-xs" onClick={copyLink}>Copier le lien du portail</button>
+            <button
+              className="btn btn-ghost !px-3 !py-1.5 !text-xs"
+              onClick={async () => {
+                await api(url, { method: "PUT", token, body: JSON.stringify({ reset: true }) });
+                onToast("Progression du portail remise à zéro");
+              }}
+            >
+              Réinitialiser la progression ({cfg.solved} résolu(s))
+            </button>
+          </div>
+        </>
+      )}
+      <div className="flex items-center gap-3">
+        <button disabled={!dirty} onClick={save} className="btn btn-fir !py-2 text-sm disabled:opacity-40">Enregistrer le portail</button>
+        {cfg.enabled && <a className="text-sm font-semibold text-terracotta" href={`/secret/${slug}?token=${token}`} target="_blank" rel="noreferrer">Tester →</a>}
+      </div>
+    </section>
+  );
+}

@@ -12,6 +12,7 @@ import { IDEAS_BY_TYPE, ideaKey } from "@/lib/ideas";
 import DayEditor from "./DayEditor";
 import PublishSheet from "./PublishSheet";
 import TreasureEditor from "./TreasureEditor";
+import VaultEditor from "./VaultEditor";
 import Toast from "./Toast";
 import { useToast } from "./useToast";
 
@@ -240,6 +241,13 @@ export default function Editor({ slug, tokenParam }: { slug: string; tokenParam:
       )}
 
       <TreasureEditor slug={slug} token={token} onToast={toast.show} />
+      <VaultEditor
+        slug={slug}
+        token={token}
+        box24={cal.days.find((d) => d.dayNumber === 24)}
+        onBox24={(b) => setCal((c) => (c ? { ...c, days: c.days.map((d) => (d.dayNumber === b.dayNumber ? b : d)) } : c))}
+        onToast={toast.show}
+      />
 
       <div className="mt-6 flex items-center justify-between text-sm">
         <span className="font-semibold">{filled} / 24 cases prêtes</span>

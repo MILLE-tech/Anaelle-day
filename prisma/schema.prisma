@@ -39,6 +39,15 @@ model Calendar {
   treasureStartedAt  DateTime?
   treasureFinishedAt DateTime?
   treasureSteps      TreasureStep[]
+  // Portail secret : mot de passe d'entrée, exercices (1 par lettre du mot final), mot final
+  vaultEnabled   Boolean   @default(false)
+  vaultPassword  String    @default("")
+  vaultWord      String    @default("")
+  vaultSolved    String    @default("")
+  vaultFinalOk   Boolean   @default(false)
+  vaultExos      VaultExo[]
+  // La case bonus exige en plus le mot final
+  bonusNeedsWord Boolean   @default(false)
   days          DayBox[]
 }
 
@@ -82,6 +91,18 @@ model TreasureStep {
   hint1      String   @default("")
   hint2      String   @default("")
   givesKey   Boolean  @default(false)
+
+  @@unique([calendarId, position])
+}
+
+model VaultExo {
+  id         String   @id @default(cuid())
+  calendarId String
+  calendar   Calendar @relation(fields: [calendarId], references: [id], onDelete: Cascade)
+  position   Int
+  prompt     String   @default("")
+  answers    String   @default("")
+  hint       String   @default("")
 
   @@unique([calendarId, position])
 }

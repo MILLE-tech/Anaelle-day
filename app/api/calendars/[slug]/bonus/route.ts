@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
+import { sameWord } from "@/lib/vault";
 import { bonusUnlocked, parseSimulate } from "@/lib/serialize";
 
 export const dynamic = "force-dynamic";
@@ -17,6 +18,12 @@ export async function POST(req: Request, { params }: { params: { slug: string } 
   const opts = { isOwner, preview, simulate, canSimulate: isOwner };
   if (!bonusUnlocked(cal, opts)) {
     return NextResponse.json({ error: "Patience ! Pas encore l'heure…", locked: true }, { status: 403 });
+  }
+  if (cal.bonusNeedsWord && !preview) {
+    const body = await req.json().catch(() => ({}));
+    if (!sameWord(typeof body.word === "string" ? body.word : "", cal.vaultWord)) {
+      return NextResponse.json({ error: "Ce n'est pas le bon mot… cherche encore 🔑", needsWord: true }, { status: 403 });
+    }
   }
   const simulated = simulate !== null && isOwner;
   if (!preview && !simulated && !cal.bonusOpened) {

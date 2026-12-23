@@ -43,6 +43,8 @@ export default function CalendarView({ slug, preview, tokenParam }: { slug: stri
   const [design, setDesign] = useState<Design | null>(null);
   const [bonusView, setBonusView] = useState<{ title: string; message: string } | null>(null);
   const [sound, setSound] = useState(true);
+  const [askWord, setAskWord] = useState(false);
+  const [wordInput, setWordInput] = useState("");
   const toast = useToast();
 
   useEffect(() => {
@@ -184,8 +186,16 @@ export default function CalendarView({ slug, preview, tokenParam }: { slug: stri
       toast.show(`Patience ! Cette case s'ouvre le ${whenLabel(cal.bonus.opensAt, cal.timezone)} 💝`);
       return;
     }
+    if (cal.bonus.needsWord && !preview && !askWord) {
+      setAskWord(true);
+      return;
+    }
     try {
-      const r = await api<{ title: string; message: string }>(`/api/calendars/${slug}/bonus?${q}`, { method: "POST" });
+      const r = await api<{ title: string; message: string }>(`/api/calendars/${slug}/bonus?${q}`, {
+        method: "POST",
+        body: JSON.stringify({ word: wordInput }),
+      });
+      setAskWord(false);
       playOpen();
       confetti({ particleCount: 160, spread: 120, startVelocity: 30, scalar: 0.9, origin: { y: 0.6 }, colors: ["#C84B31", "#F5D98B", "#F2606B", "#FFFFFF"] });
       setBonusView(r);
@@ -400,6 +410,24 @@ export default function CalendarView({ slug, preview, tokenParam }: { slug: stri
           </motion.div>
         )}
       </AnimatePresence>
+      {askWord && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#3a0a12]/90 p-4" onClick={() => setAskWord(false)}>
+          <form
+            onClick={(e) => e.stopPropagation()}
+            onSubmit={(e) => {
+              e.preventDefault();
+              openBonus();
+            }}
+            className="paper-texture w-full max-w-sm rounded-3xl bg-paper p-6 text-center text-ink shadow-2xl"
+          >
+            <p className="text-4xl">🔑</p>
+            <h3 className="mt-2 font-display text-xl font-semibold">Entre le mot mystère</h3>
+            <p className="mt-1 text-sm text-ink/70">Celui que tu as reconstitué pour ouvrir le cœur.</p>
+            <input autoFocus value={wordInput} onChange={(e) => setWordInput(e.target.value)} className="input mt-3 w-full text-center" placeholder="Le mot…" />
+            <button className="btn btn-primary mt-3 w-full" disabled={!wordInput.trim()}>Ouvrir</button>
+          </form>
+        </div>
+      )}
       <AnimatePresence>
         {bonusView && (
           <motion.div className="fixed inset-0 z-50 flex items-center justify-center bg-[#3a0a12]/90 p-4 backdrop-blur-sm" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setBonusView(null)}>

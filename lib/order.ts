@@ -1,6 +1,6 @@
 /** Mélange déterministe (par calendrier) de 1..24 où deux numéros consécutifs ne sont jamais voisins
  *  (horizontalement ou verticalement) dans les grilles à 3, 4 et 6 colonnes. */
-function rng(seed: string) {
+export function rng(seed: string) {
   let h = 1779033703 ^ seed.length;
   for (let i = 0; i < seed.length; i++) {
     h = Math.imul(h ^ seed.charCodeAt(i), 3432918353);
