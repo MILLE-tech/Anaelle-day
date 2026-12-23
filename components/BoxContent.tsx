@@ -84,7 +84,13 @@ export default function BoxContent({ box, onScratch }: { box: BoxLike; onScratch
       )}
 
       {box.type !== "SCRATCH" && message && (
-        <p className="whitespace-pre-line font-display text-lg leading-relaxed text-ink/90">{message}</p>
+        <p className="whitespace-pre-line font-display text-lg leading-relaxed text-ink/90">{message.split(/(https?:\/\/[^\s]+)/g).map((part, i) =>
+          /^https?:\/\//.test(part) ? (
+            <a key={i} href={part} target="_blank" rel="noreferrer" className="break-all font-semibold text-terracotta underline">{part}</a>
+          ) : (
+            part
+          )
+        )}</p>
       )}
     </div>
   );

@@ -68,6 +68,28 @@ export default function VaultEditor({ slug, token, box24, onBox24, onToast }: { 
     set({ word: DEFAULT_VAULT_WORD, exos: DEFAULT_VAULT_EXOS.map((e) => ({ ...e })), password: cfg.password || "couronne" });
     onToast("6 exercices chargés (mot final : minuit) — pense à enregistrer");
   };
+  const putLink = async () => {
+    if (!box24) return;
+    if (!confirm("Ajouter le lien du portail dans la case 24 (contenu 2) ?")) return;
+    try {
+      const saved = await api<DayBoxDTO>(`/api/calendars/${slug}/days/24`, {
+        method: "PUT",
+        token,
+        body: JSON.stringify({
+          type: box24.type,
+          title: box24.title ?? "",
+          message: box24.message ?? "",
+          mediaUrl: box24.mediaUrl,
+          musicLink: box24.musicLink,
+          second: { type: "NOTE", title: "Le portail secret 🔐", message: `Une fois la devinette résolue, rends-toi ici et entre le mot de passe :\n${location.origin}/secret/${slug}` },
+        }),
+      });
+      onBox24(saved);
+      onToast("Lien du portail ajouté dans la case 24 (contenu 2) ✓");
+    } catch (e) {
+      onToast((e as Error).message);
+    }
+  };
   const copyLink = async () => {
     await navigator.clipboard?.writeText(`${location.origin}/secret/${slug}`).catch(() => undefined);
     onToast("Lien du portail copié");
@@ -122,6 +144,7 @@ export default function VaultEditor({ slug, token, box24, onBox24, onToast }: { 
             Le mot final est aussi demandé pour ouvrir la case bonus
           </label>
           <div className="flex flex-wrap gap-2">
+            <button className="btn btn-ghost !px-3 !py-1.5 !text-xs" onClick={putLink}>📍 Mettre le lien dans la case 24 (contenu 2)</button>
             <button className="btn btn-ghost !px-3 !py-1.5 !text-xs" onClick={copyLink}>Copier le lien du portail</button>
             <button
               className="btn btn-ghost !px-3 !py-1.5 !text-xs"
